@@ -2760,7 +2760,8 @@ body {
 .cohort-timeline {
     display: grid;
     gap: 0.8rem;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* EDIT-003: Límite de admisión, Inicio, 50%, 75%, Fin. */
+    grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .cohort-timeline__item {

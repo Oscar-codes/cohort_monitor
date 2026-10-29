@@ -73,6 +73,8 @@ $areaMap = ['academic' => 'Academic', 'marketing' => 'Marketing', 'admissions' =
 $areaLabel = $areaMap[$cohort['area'] ?? ''] ?? 'Sin area';
 
 $timeline = [
+    // EDIT-003: computed from the current start date (CohortService enriches the row).
+    ['label' => 'Límite de admisión', 'date' => $cohort['admission_deadline_date'] ?? null, 'icon' => 'bi-hourglass-bottom', 'empty' => 'Sin fecha de inicio'],
     ['label' => 'Inicio', 'date' => $cohort['start_date'] ?? null, 'icon' => 'bi-flag'],
     ['label' => '50%', 'date' => $cohort['training_date_50'] ?? null, 'icon' => 'bi-signpost-2'],
     ['label' => '75%', 'date' => $cohort['training_date_75'] ?? null, 'icon' => 'bi-signpost-split'],
@@ -243,7 +245,7 @@ $workflowActionMap = [
                             <span class="cohort-timeline__icon"><i class="bi <?= $item['icon'] ?>"></i></span>
                             <div>
                                 <strong><?= htmlspecialchars($item['label']) ?></strong>
-                                <span><?= htmlspecialchars(cohortDetailDate($dateValue)) ?></span>
+                                <span><?= htmlspecialchars($dateValue ? cohortDetailDate($dateValue) : ($item['empty'] ?? cohortDetailDate(null))) ?></span>
                             </div>
                         </article>
                     <?php endforeach; ?>

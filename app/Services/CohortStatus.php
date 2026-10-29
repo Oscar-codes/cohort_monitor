@@ -56,6 +56,9 @@ final class CohortStatus
         self::NO_DATES    => 'bi-calendar-x',
     ];
 
+    /** EDIT-003: business days between the admission deadline and the start. */
+    public const ADMISSION_DEADLINE_BUSINESS_DAYS = 3;
+
     /** Statuses that still allow deleting the cohort (COH-009). */
     public const DELETABLE = [self::NOT_STARTED, self::NO_DATES, self::CANCELLED];
 
@@ -196,6 +199,32 @@ final class CohortStatus
         $progress = self::trainingProgress($startDate, $endDate, $today);
 
         return $progress === null ? 'Sin fecha de fin' : number_format($progress, 1, '.', '') . ' %';
+    }
+
+    /**
+     * EDIT-003: admission deadline = ADMISSION_DEADLINE_BUSINESS_DAYS business
+     * days (Monday to Friday) before the start date; national holidays are not
+     * considered (accepted limitation). By weekday of the start: Mon/Tue/Wed
+     * -5 days, Thu/Fri/Sat -3, Sun -4. No start date (or an invalid one) -> null.
+     * Written on every save (CohortRepository::prepareData) and shown from the
+     * current start date; cohort-admission-deadline.js mirrors it in the forms.
+     */
+    public static function admissionDeadline(?string $startDate): ?string
+    {
+        $start = self::dateOnly($startDate);
+        $date = $start === null ? false : DateTimeImmutable::createFromFormat('!Y-m-d', $start);
+        if ($date === false || $date->format('Y-m-d') !== $start) {
+            return null;
+        }
+
+        for ($counted = 0; $counted < self::ADMISSION_DEADLINE_BUSINESS_DAYS;) {
+            $date = $date->modify('-1 day');
+            if ((int) $date->format('N') <= 5) {
+                $counted++;
+            }
+        }
+
+        return $date->format('Y-m-d');
     }
 
     /** today() + $days as Y-m-d (windows such as "next 30 days"). */

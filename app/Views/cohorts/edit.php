@@ -236,10 +236,7 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
                         <?php require APP_ROOT . '/app/Views/partials/admissions-source-help.php'; ?>
                         <div class="row g-3 mt-1">
                             <div class="col-sm-6 col-md-4">
-                                <label for="admission_deadline_date" class="form-label">Límite Admisión</label>
-                                <input type="date" class="<?= $fieldClass('admission_deadline_date') ?>" id="admission_deadline_date" name="admission_deadline_date"
-                                       <?= $disabled('admission_deadline_date') ?>
-                                       value="<?= htmlspecialchars($cohort['admission_deadline_date'] ?? '') ?>">
+                                <?php $admissionDeadline = $cohort['admission_deadline_date'] ?? null; require APP_ROOT . '/app/Views/partials/admission-deadline-field.php'; ?>
                             </div>
                         </div>
                     </div>

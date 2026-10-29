@@ -569,6 +569,7 @@ class CohortController extends Controller
             'activePage' => 'cohorts',
             'scripts'    => [
                 '/assets/js/cohort-incaf-fields.js',
+                '/assets/js/cohort-admission-deadline.js',
             ],
         ]);
     }
@@ -654,6 +655,7 @@ class CohortController extends Controller
             'scripts'         => [
                 '/assets/js/cohorts-edit.js',
                 '/assets/js/cohort-incaf-fields.js',
+                '/assets/js/cohort-admission-deadline.js',
             ],
         ]);
     }
@@ -803,7 +805,6 @@ class CohortController extends Controller
             'incaf_b2c'                => $this->nullableIntInput('incaf_b2c'),
             'financial_target_revenue' => $this->normalizeDecimalInput($this->input('financial_target_revenue', '0')),
             'financial_actual_revenue' => $this->normalizeDecimalInput($this->input('financial_actual_revenue', '0')),
-            'admission_deadline_date'  => $this->input('admission_deadline_date') ?: null,
             'start_date'               => $this->input('start_date') ?: null,
             'end_date'                 => $this->input('end_date') ?: null,
             'related_project'          => $this->normalizeTextInput($this->input('related_project')),

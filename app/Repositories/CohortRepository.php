@@ -650,7 +650,8 @@ class CohortRepository
             'incaf_b2c'                => $this->nullableNonNegativeInt($data['incaf_b2c'] ?? null),
             'financial_target_revenue' => max(0.0, (float) ($data['financial_target_revenue'] ?? 0)),
             'financial_actual_revenue' => max(0.0, (float) ($data['financial_actual_revenue'] ?? 0)),
-            'admission_deadline_date'  => $this->normalizeDate($data['admission_deadline_date'] ?? null),
+            // EDIT-003: always derived from the resulting start date; any value received is ignored.
+            'admission_deadline_date'  => CohortStatus::admissionDeadline($startDate),
             'start_date'               => $startDate,
             'end_date'                 => $endDate,
             'related_project'          => $this->emptyToNull($data['related_project'] ?? null),

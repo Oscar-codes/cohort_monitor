@@ -286,7 +286,7 @@ class Auth
         'incaf_b2c',
         'financial_target_revenue',
         'financial_actual_revenue',
-        'admission_deadline_date',
+        // admission_deadline_date is not editable: computed from start_date (EDIT-003).
         'start_date',
         'end_date',
         'related_project',

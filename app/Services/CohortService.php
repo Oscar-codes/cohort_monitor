@@ -545,6 +545,8 @@ class CohortService
         $row = array_merge($row, $milestones);
         // Same value baseSelect() computes in SQL; derived here when absent.
         $row['effective_status'] ??= CohortStatus::forRow($row);
+        // EDIT-003: screens show the deadline of the current start date, never a stale stored value.
+        $row['admission_deadline_date'] = CohortStatus::admissionDeadline($row['start_date'] ?? null);
 
         return $row;
     }
@@ -636,7 +638,7 @@ class CohortService
         }
 
         // Validate date fields if present
-        $dateFields = ['start_date', 'end_date', 'admission_deadline_date'];
+        $dateFields = ['start_date', 'end_date'];
         foreach ($dateFields as $field) {
             if (!empty($data[$field])) {
                 $date = DateTime::createFromFormat('Y-m-d', $data[$field]);
