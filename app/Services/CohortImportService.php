@@ -467,7 +467,10 @@ class CohortImportService
         // Generate cohort_code from name
         $normalized['cohort_code'] = $this->generateCohortCode($normalized['name']);
 
-        return $normalized;
+        // EDIT-001: INCAF fields only for INCAF projects (the template has no
+        // INCAF columns, so they are NULL unless the project is INCAF and a
+        // future column fills them).
+        return CohortService::applyIncafRule($normalized, $normalized['related_project']);
     }
 
     /**

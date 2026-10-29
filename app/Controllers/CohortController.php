@@ -567,6 +567,9 @@ class CohortController extends Controller
         $this->view('cohorts.create', [
             'pageTitle'  => 'Nueva Cohorte',
             'activePage' => 'cohorts',
+            'scripts'    => [
+                '/assets/js/cohort-incaf-fields.js',
+            ],
         ]);
     }
 
@@ -650,6 +653,7 @@ class CohortController extends Controller
             'isAdmin'         => Auth::isAdmin(),
             'scripts'         => [
                 '/assets/js/cohorts-edit.js',
+                '/assets/js/cohort-incaf-fields.js',
             ],
         ]);
     }

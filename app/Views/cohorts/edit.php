@@ -211,6 +211,9 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
                                        min="0" <?= $disabled('b2c_admissions') ?>
                                        value="<?= htmlspecialchars($cohort['b2c_admissions'] ?? 0) ?>">
                             </div>
+                        </div>
+                        <?php // EDIT-001: INCAF fields only for INCAF projects; cohort-incaf-fields.js follows the project field. ?>
+                        <div class="row g-3 mt-1" data-incaf-fields <?= \App\Services\CohortService::isIncafProject($cohort['related_project'] ?? null) ? '' : 'hidden' ?>>
                             <div class="col-sm-6 col-md-3">
                                 <label for="incaf_enrolled" class="form-label">INCAF Inscritos</label>
                                 <input type="number" class="<?= $fieldClass('incaf_enrolled') ?>" id="incaf_enrolled" name="incaf_enrolled"

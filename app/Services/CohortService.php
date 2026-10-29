@@ -37,6 +37,9 @@ class CohortService
         'end_date'        => 'fecha de fin',
     ];
 
+    /** EDIT-001: admissions fields that only exist for INCAF projects (NULL = no data). */
+    public const INCAF_FIELDS = ['incaf_enrolled', 'incaf_b2b', 'incaf_b2c'];
+
     /** Reactivating a cancelled cohort: its status goes back to the date rule. */
     public const ACTION_REACTIVATE = 'reactivate';
 
@@ -233,6 +236,30 @@ class CohortService
         return self::WORKFLOW_TRANSITIONS[$currentStatus] ?? [];
     }
 
+    // ─── INCAF fields (EDIT-001 / DET-003) ───────────────
+
+    /**
+     * The one "is INCAF" rule for create, edit, detail, import and the form
+     * script (cohort-incaf-fields.js): the project name starts with "INCAF",
+     * ignoring case and leading spaces ("INCAF", "INCAF 3", "INCAF 3.1", "incaf").
+     */
+    public static function isIncafProject(?string $project): bool
+    {
+        return preg_match('/^\s*incaf/iu', (string) $project) === 1;
+    }
+
+    /** INCAF fields set to NULL when the project is not INCAF; kept otherwise. */
+    public static function applyIncafRule(array $data, ?string $project): array
+    {
+        if (!self::isIncafProject($project)) {
+            foreach (self::INCAF_FIELDS as $field) {
+                $data[$field] = null;
+            }
+        }
+
+        return $data;
+    }
+
     // ─── Writes ──────────────────────────────────────────
 
     /**
@@ -240,7 +267,7 @@ class CohortService
      */
     public function createCohort(array $data): int
     {
-        $data = $this->normalizeCohortData($data);
+        $data = self::applyIncafRule($this->normalizeCohortData($data), $data['related_project'] ?? null);
         $data['training_status'] = self::STATUS_NOT_STARTED;
         $this->assertRequiredFields($data);
         $this->validate($data);
@@ -253,7 +280,7 @@ class CohortService
     public function updateCohort(int $id, array $data): bool
     {
         $this->assertStatusIsNotManuallyEditable($data);
-        $data = $this->normalizeCohortData($data);
+        $data = self::applyIncafRule($this->normalizeCohortData($data), $data['related_project'] ?? null);
         $this->validate($data);
         return $this->cohortRepo->update($id, $data);
     }
@@ -283,10 +310,50 @@ class CohortService
             $this->assertRequiredFields(array_merge($old, $data), $fields);
         }
 
-        $updated = $this->cohortRepo->updatePartial($id, $data);
+        // EDIT-001: the resulting project decides. Not INCAF: the three fields
+        // go to NULL (whoever saves); values that existed are logged with
+        // their column names so they can be restored.
+        $project = array_key_exists('related_project', $data) ? $data['related_project'] : ($old['related_project'] ?? null);
+        $clearedIncaf = [];
+        if (!self::isIncafProject($project)) {
+            foreach (self::INCAF_FIELDS as $field) {
+                if (($old[$field] ?? null) !== null) {
+                    $clearedIncaf[$field] = $old[$field];
+                }
+            }
+            if ($clearedIncaf !== [] || array_intersect_key($data, array_flip(self::INCAF_FIELDS)) !== []) {
+                $data = self::applyIncafRule($data, $project);
+            }
+        }
 
-        if ($updated && $old !== null) {
-            $this->auditPartialChanges($old, $data);
+        if ($clearedIncaf === []) {
+            $updated = $this->cohortRepo->updatePartial($id, $data);
+            if ($updated && $old !== null) {
+                $this->auditPartialChanges($old, $data);
+            }
+            return $updated;
+        }
+
+        // Clearing INCAF data: the update and its audit entry commit together.
+        $db = Database::getInstance();
+        $db->beginTransaction();
+        try {
+            $updated = $this->cohortRepo->updatePartial($id, $data);
+            if ($updated) {
+                $this->auditPartialChanges($old, $data);
+                $this->auditRepo->log([
+                    'user_id'     => Auth::id(),
+                    'action'      => 'clear_incaf_fields',
+                    'entity_type' => 'cohort',
+                    'entity_id'   => $id,
+                    'old_values'  => $clearedIncaf + ['related_project' => $old['related_project'] ?? null],
+                    'new_values'  => array_fill_keys(array_keys($clearedIncaf), null) + ['related_project' => $project],
+                ]);
+            }
+            $db->commit();
+        } catch (\Throwable $e) {
+            $db->rollBack();
+            throw $e;
         }
 
         return $updated;

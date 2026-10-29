@@ -79,6 +79,21 @@
                                        min="0" value="0">
                             </div>
                         </div>
+                        <?php // EDIT-001: INCAF fields only for INCAF projects; cohort-incaf-fields.js follows the project field. ?>
+                        <div class="row g-3 mt-1" data-incaf-fields hidden>
+                            <div class="col-sm-6 col-md-4">
+                                <label for="incaf_enrolled" class="form-label">INCAF Inscritos</label>
+                                <input type="number" class="form-control" id="incaf_enrolled" name="incaf_enrolled" min="0">
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <label for="incaf_b2b" class="form-label">INCAF B2B</label>
+                                <input type="number" class="form-control" id="incaf_b2b" name="incaf_b2b" min="0">
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <label for="incaf_b2c" class="form-label">INCAF B2C</label>
+                                <input type="number" class="form-control" id="incaf_b2c" name="incaf_b2c" min="0">
+                            </div>
+                        </div>
                         <?php require APP_ROOT . '/app/Views/partials/admissions-source-help.php'; ?>
                         <div class="row g-3 mt-1">
                             <div class="col-sm-6 col-md-4">

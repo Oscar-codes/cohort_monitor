@@ -332,6 +332,15 @@ $workflowActionMap = [
                     <span>Meta total</span>
                     <strong><?= $totalTarget ?></strong>
                 </div>
+                <?php // DET-003: INCAF data only for INCAF projects (nothing rendered otherwise). ?>
+                <?php if (\App\Services\CohortService::isIncafProject($cohort['related_project'] ?? null)): ?>
+                    <?php foreach (['incaf_enrolled' => 'INCAF Inscritos', 'incaf_b2b' => 'INCAF B2B', 'incaf_b2c' => 'INCAF B2C'] as $incafField => $incafLabel): ?>
+                    <div data-incaf-detail="<?= $incafField ?>">
+                        <span><?= $incafLabel ?></span>
+                        <strong><?= ($cohort[$incafField] ?? null) === null ? 'Sin dato' : (int) $cohort[$incafField] ?></strong>
+                    </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
             </div>
         </section>
