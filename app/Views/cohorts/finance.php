@@ -290,15 +290,22 @@ $spanishMonths = [
     </div>
 </div>
 
-<div class="alert alert-light border d-flex align-items-start gap-2 mb-4">
-    <i class="bi bi-info-circle-fill text-primary fs-5 mt-1"></i>
-    <div class="small">
-        <strong class="d-block mb-1">Reglas de ingreso de revenue por fuente</strong>
-        <span class="d-inline-block"><span class="kodigo-pill" data-tone="info"><span class="kodigo-pill__dot" aria-hidden="true"></span>INCAF</span> Se ingresa el revenue cuando Academia haya emitido el reporte y el valor definitivo a cobrar.</span>
-        <span class="d-inline-block ms-md-3"><span class="kodigo-pill" data-tone="success"><span class="kodigo-pill__dot" aria-hidden="true"></span>Student Revenue / Other SF</span> Se ingresa al emitir la factura, con actualizaciones semanales.</span>
-        <span class="d-block mt-1 text-muted"><i class="bi bi-calendar-event me-1"></i> Período: mes de facturación. Para INCAF se alinea con el compromiso presupuestario.</span>
-    </div>
+<?php
+// EDIT-004: totals not yet split into B2B / B2C (historical, kept as entered).
+$revenuePending = array_merge(['target_amount' => 0.0, 'target_cohorts' => 0, 'actual_amount' => 0.0, 'actual_cohorts' => 0], $revenuePending ?? []);
+$pendingCohortsLabel = static fn(int $count): string => $count . ($count === 1 ? ' cohorte' : ' cohortes');
+?>
+<?php if ($revenuePending['target_cohorts'] > 0 || $revenuePending['actual_cohorts'] > 0): ?>
+<div class="alert alert-warning border small mb-3" data-revenue-pending-summary>
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>Sin desglose:</strong>
+    <span data-revenue-pending="target">Meta <?= htmlspecialchars(moneyFmt((float) $revenuePending['target_amount'])) ?> en <?= $pendingCohortsLabel((int) $revenuePending['target_cohorts']) ?></span>
+    &middot;
+    <span data-revenue-pending="actual">Ingreso <?= htmlspecialchars(moneyFmt((float) $revenuePending['actual_amount'])) ?> en <?= $pendingCohortsLabel((int) $revenuePending['actual_cohorts']) ?></span>.
+    <span class="d-block text-muted mt-1">Totales históricos que aún no se separan en B2B y B2C; ya están incluidos en los montos de arriba.</span>
 </div>
+<?php endif; ?>
+<?php require APP_ROOT . '/app/Views/partials/revenue-rules.php'; ?>
 
 <div class="row g-4 mb-4">
     <div class="col-xl-7">

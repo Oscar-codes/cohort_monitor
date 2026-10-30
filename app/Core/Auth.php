@@ -284,8 +284,11 @@ class Auth
         'incaf_enrolled',
         'incaf_b2b',
         'incaf_b2c',
-        'financial_target_revenue',
-        'financial_actual_revenue',
+        // EDIT-004: revenue is edited as B2B / B2C; the totals are computed (not editable).
+        'financial_target_revenue_b2b',
+        'financial_target_revenue_b2c',
+        'financial_actual_revenue_b2b',
+        'financial_actual_revenue_b2c',
         // admission_deadline_date is not editable: computed from start_date (EDIT-003).
         'start_date',
         'end_date',
@@ -303,7 +306,10 @@ class Auth
         'admin'          => self::ALL_COHORT_FIELDS,
         'admissions_b2b' => ['b2b_admissions'],
         'admissions_b2c' => ['b2c_admissions'],
-        'finance'        => ['financial_target_revenue', 'financial_actual_revenue'],
+        'finance'        => [
+            'financial_target_revenue_b2b', 'financial_target_revenue_b2c',
+            'financial_actual_revenue_b2b', 'financial_actual_revenue_b2c',
+        ],
         'marketing'      => [], // Marketing edits marketing_stages, not cohort fields
     ];
 

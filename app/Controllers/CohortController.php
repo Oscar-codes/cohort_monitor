@@ -281,6 +281,7 @@ class CohortController extends Controller
             'byBootcamp'     => $byBootcamp,
             'totalTarget'    => $totalTarget,
             'totalActual'    => $totalActual,
+            'revenuePending' => $this->cohortService->getRevenueBreakdownPending($filters),
             'businessModelKey'   => $businessModelKey,
             'businessModelLabel' => $businessModelLabel,
             'chartPrefs'     => $chartPrefs,
@@ -433,7 +434,9 @@ class CohortController extends Controller
         fputcsv($output, [
             'Codigo', 'Cohorte', 'Bootcamp name', 'Proyecto', 'Coach', 'Dias', 'Horario',
             'Meta Total', 'Meta B2B', 'Meta B2C', 'Actual B2B', 'Actual B2C', 'Actual Total',
-            'Revenue Meta', 'Revenue Actual', 'Estado', 'Inicio', 'Fin'
+            'Revenue Meta', 'Revenue Actual', 'Estado', 'Inicio', 'Fin',
+            // EDIT-004: appended at the end (S-V) so the existing columns keep their position.
+            'Revenue Meta B2B', 'Revenue Meta B2C', 'Revenue Actual B2B', 'Revenue Actual B2C',
         ]);
 
         foreach ($cohorts as $cohort) {
@@ -459,6 +462,10 @@ class CohortController extends Controller
                 CohortStatus::label($statusKey),
                 (string) ($cohort['start_date'] ?? ''),
                 (string) ($cohort['end_date'] ?? ''),
+                $this->exportAmount($cohort['financial_target_revenue_b2b'] ?? null),
+                $this->exportAmount($cohort['financial_target_revenue_b2c'] ?? null),
+                $this->exportAmount($cohort['financial_actual_revenue_b2b'] ?? null),
+                $this->exportAmount($cohort['financial_actual_revenue_b2c'] ?? null),
             ]);
         }
 
@@ -490,7 +497,9 @@ class CohortController extends Controller
         $headers = [
             'Codigo', 'Cohorte', 'Bootcamp name', 'Proyecto', 'Coach', 'Dias', 'Horario',
             'Meta Total', 'Meta B2B', 'Meta B2C', 'Actual B2B', 'Actual B2C', 'Actual Total',
-            'Revenue Meta', 'Revenue Actual', 'Estado', 'Inicio', 'Fin'
+            'Revenue Meta', 'Revenue Actual', 'Estado', 'Inicio', 'Fin',
+            // EDIT-004: appended at the end (S-V) so the existing columns keep their position.
+            'Revenue Meta B2B', 'Revenue Meta B2C', 'Revenue Actual B2B', 'Revenue Actual B2C',
         ];
 
         $col = 'A';
@@ -499,7 +508,7 @@ class CohortController extends Controller
             $col++;
         }
 
-        $sheet->getStyle('A1:R1')->applyFromArray([
+        $sheet->getStyle('A1:V1')->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
@@ -534,11 +543,15 @@ class CohortController extends Controller
             $sheet->setCellValue('P' . $row, CohortStatus::label($statusKey));
             $sheet->setCellValue('Q' . $row, (string) ($cohort['start_date'] ?? ''));
             $sheet->setCellValue('R' . $row, (string) ($cohort['end_date'] ?? ''));
+            $sheet->setCellValue('S' . $row, $this->exportAmount($cohort['financial_target_revenue_b2b'] ?? null));
+            $sheet->setCellValue('T' . $row, $this->exportAmount($cohort['financial_target_revenue_b2c'] ?? null));
+            $sheet->setCellValue('U' . $row, $this->exportAmount($cohort['financial_actual_revenue_b2b'] ?? null));
+            $sheet->setCellValue('V' . $row, $this->exportAmount($cohort['financial_actual_revenue_b2c'] ?? null));
 
             $row++;
         }
 
-        foreach (range('A', 'R') as $column) {
+        foreach (range('A', 'V') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
@@ -570,6 +583,7 @@ class CohortController extends Controller
             'scripts'    => [
                 '/assets/js/cohort-incaf-fields.js',
                 '/assets/js/cohort-admission-deadline.js',
+                '/assets/js/cohort-revenue-totals.js',
             ],
         ]);
     }
@@ -656,6 +670,7 @@ class CohortController extends Controller
                 '/assets/js/cohorts-edit.js',
                 '/assets/js/cohort-incaf-fields.js',
                 '/assets/js/cohort-admission-deadline.js',
+                '/assets/js/cohort-revenue-totals.js',
             ],
         ]);
     }
@@ -803,8 +818,11 @@ class CohortController extends Controller
             'incaf_enrolled'           => $this->nullableIntInput('incaf_enrolled'),
             'incaf_b2b'                => $this->nullableIntInput('incaf_b2b'),
             'incaf_b2c'                => $this->nullableIntInput('incaf_b2c'),
-            'financial_target_revenue' => $this->normalizeDecimalInput($this->input('financial_target_revenue', '0')),
-            'financial_actual_revenue' => $this->normalizeDecimalInput($this->input('financial_actual_revenue', '0')),
+            // EDIT-004: only the B2B / B2C parts are read; totals are computed on save.
+            'financial_target_revenue_b2b' => $this->nullableDecimalInput('financial_target_revenue_b2b'),
+            'financial_target_revenue_b2c' => $this->nullableDecimalInput('financial_target_revenue_b2c'),
+            'financial_actual_revenue_b2b' => $this->nullableDecimalInput('financial_actual_revenue_b2b'),
+            'financial_actual_revenue_b2c' => $this->nullableDecimalInput('financial_actual_revenue_b2c'),
             'start_date'               => $this->input('start_date') ?: null,
             'end_date'                 => $this->input('end_date') ?: null,
             'related_project'          => $this->normalizeTextInput($this->input('related_project')),
@@ -823,6 +841,23 @@ class CohortController extends Controller
     {
         $value = trim((string) $this->input($key, ''));
         return $value === '' ? null : (int) $value;
+    }
+
+    /**
+     * EDIT-004: revenue part for CSV / XLSX; NULL (no data) is an empty cell, not 0.
+     */
+    private function exportAmount(mixed $value): float|string
+    {
+        return $value === null || $value === '' ? '' : (float) $value;
+    }
+
+    /**
+     * Read an optional amount: empty input means "no data" (NULL), not 0.
+     */
+    private function nullableDecimalInput(string $key): ?string
+    {
+        $value = $this->normalizeDecimalInput($this->input($key, ''));
+        return $value === '' ? null : $value;
     }
 
     private function normalizeDecimalInput(mixed $value): string

@@ -49,7 +49,20 @@ $actualAdmissions = $b2bAdmissions + $b2cAdmissions;
 $admissionPct = $totalTarget > 0 ? min(100, (int) round(($actualAdmissions / $totalTarget) * 100)) : 0;
 $targetRevenue = max(0.0, (float) ($cohort['financial_target_revenue'] ?? 0));
 $actualRevenue = max(0.0, (float) ($cohort['financial_actual_revenue'] ?? 0));
-$revenuePct = $targetRevenue > 0 ? min(100, (int) round(($actualRevenue / $targetRevenue) * 100)) : 0;
+// P4 (EDIT-004): the real % (exceeding the target is valid); only the bar is capped at 100.
+$revenuePct = $targetRevenue > 0 ? (int) round(($actualRevenue / $targetRevenue) * 100) : 0;
+$revenueBarPct = min(100, $revenuePct);
+// EDIT-004: B2B / B2C parts; "Sin desglose" while the historical total is not split.
+$revenueParts = [];
+foreach (\App\Services\CohortService::REVENUE_BREAKDOWN as $revenueTotalField => $revenuePartFields) {
+    $revenuePending = \App\Services\CohortService::revenueBreakdownPending($cohort, $revenueTotalField);
+    foreach ($revenuePartFields as $revenuePartField) {
+        $revenuePartValue = $cohort[$revenuePartField] ?? null;
+        $revenueParts[$revenuePartField] = $revenuePending
+            ? 'Sin desglose'
+            : ($revenuePartValue === null ? 'Sin dato' : '$' . number_format((float) $revenuePartValue, 2));
+    }
+}
 
 // DET-001: progress by dates in the status layer, recalculated on every request.
 $trainingProgressLabel = \App\Services\CohortStatus::trainingProgressLabel(
@@ -361,7 +374,7 @@ $workflowActionMap = [
                     <span>$<?= number_format($actualRevenue, 2) ?> de $<?= number_format($targetRevenue, 2) ?></span>
                 </div>
                 <div class="dashboard-progress">
-                    <span data-style-width="<?= $revenuePct ?>%"></span>
+                    <span data-style-width="<?= $revenueBarPct ?>%"></span>
                 </div>
             </div>
             <div class="cohort-admission-breakdown">
@@ -381,6 +394,12 @@ $workflowActionMap = [
                     <span>Cumplimiento</span>
                     <strong><?= $revenuePct ?>%</strong>
                 </div>
+                <?php foreach ($revenueParts as $revenuePartField => $revenuePartLabel): ?>
+                <div data-revenue-detail="<?= $revenuePartField ?>">
+                    <span><?= \App\Services\CohortService::REVENUE_LABELS[$revenuePartField] ?></span>
+                    <strong><?= htmlspecialchars($revenuePartLabel) ?></strong>
+                </div>
+                <?php endforeach; ?>
             </div>
             </div>
         </section>

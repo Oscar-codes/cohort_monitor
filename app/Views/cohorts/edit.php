@@ -246,54 +246,62 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
                         <div class="form-section-title">
                             <i class="bi bi-cash-stack"></i> Finanzas
                             <?php
-                            $financeFields = ['financial_target_revenue', 'financial_actual_revenue'];
+                            $financeFields = \App\Services\CohortService::REVENUE_BREAKDOWN_FIELDS;
                             $canEditFinance = count(array_intersect($financeFields, $editableFields ?? [])) > 0;
                             if (!$canEditFinance):
                             ?>
                             <span class="kodigo-pill ms-2" data-tone="neutral">Solo lectura</span>
                             <?php endif; ?>
                         </div>
-                        <div class="alert alert-light border small mb-3">
-                            <i class="bi bi-info-circle text-primary me-2"></i>
-                            <strong>Reglas de ingreso por fuente:</strong>
-                            <ul class="mb-0 mt-1">
-                                <li><strong>INCAF:</strong> Se ingresa el revenue cuando se tiene el reporte emitido por Academia y el valor definitivo a cobrar.</li>
-                                <li><strong>Student Revenue / Other SF:</strong> Se ingresa al emitir la factura, con actualizaciones semanales.</li>
-                                <li>El período de revenue corresponde al mes de facturación.</li>
-                            </ul>
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="financial_target_revenue" class="form-label">
-                                    Meta de ingresos (USD)
-                                    <i class="bi bi-question-circle text-muted small" data-bs-toggle="tooltip" title="Valor esperado de revenue para esta cohorte."></i>
-                                    <?php if ($canEdit('financial_target_revenue')): ?>
+                        <?php require APP_ROOT . '/app/Views/partials/revenue-rules.php'; ?>
+                        <?php
+                        // EDIT-004: B2B / B2C are entered; the totals are read-only (no name:
+                        // never posted) and recalculated on save. cohort-revenue-totals.js
+                        // previews them. "Sin desglose": historical total kept until both parts are saved.
+                        $revenueMetrics = [
+                            'target' => ['total' => 'financial_target_revenue', 'label' => 'Meta de ingresos', 'help' => 'Valor esperado de revenue para esta cohorte.'],
+                            'actual' => ['total' => 'financial_actual_revenue', 'label' => 'Ingreso actual', 'help' => 'Revenue facturado o confirmado al mes en curso. Superar la meta es válido.'],
+                        ];
+                        foreach ($revenueMetrics as $revenueMetric => $revenueSpec):
+                            $revenueTotalField = $revenueSpec['total'];
+                            $revenuePending = \App\Services\CohortService::revenueBreakdownPending($cohort, $revenueTotalField);
+                            $revenueTotalValue = number_format((float) ($cohort[$revenueTotalField] ?? 0), 2, '.', '');
+                        ?>
+                        <div class="row g-3 mb-2" data-revenue-metric="<?= $revenueMetric ?>">
+                            <?php foreach (\App\Services\CohortService::REVENUE_BREAKDOWN[$revenueTotalField] as $revenuePart): ?>
+                            <div class="col-md-4">
+                                <label for="<?= $revenuePart ?>" class="form-label">
+                                    <?= \App\Services\CohortService::REVENUE_LABELS[$revenuePart] ?> (USD)
+                                    <?php if ($canEdit($revenuePart)): ?>
                                     <i class="bi bi-pencil-fill text-success small" title="Campo editable"></i>
                                     <?php endif; ?>
                                 </label>
                                 <input type="text" inputmode="decimal" pattern="^\d+(\.\d{1,2})?$"
-                                       data-decimal-input
-                                       class="<?= $fieldClass('financial_target_revenue') ?> <?= $canEdit('financial_target_revenue') ? 'border-success' : '' ?>"
-                                       id="financial_target_revenue" name="financial_target_revenue"
-                                       <?= $disabled('financial_target_revenue') ?>
-                                       value="<?= htmlspecialchars((string) ($cohort['financial_target_revenue'] ?? 0)) ?>">
+                                       data-decimal-input data-revenue-part="<?= $revenueMetric ?>"
+                                       class="<?= $fieldClass($revenuePart) ?> <?= $canEdit($revenuePart) ? 'border-success' : '' ?>"
+                                       id="<?= $revenuePart ?>" name="<?= $revenuePart ?>"
+                                       <?= $disabled($revenuePart) ?>
+                                       <?= $revenuePending ? 'placeholder="Sin desglose"' : '' ?>
+                                       value="<?= htmlspecialchars((string) ($cohort[$revenuePart] ?? '')) ?>">
                             </div>
-                            <div class="col-md-6">
-                                <label for="financial_actual_revenue" class="form-label">
-                                    Ingreso actual (USD)
-                                    <i class="bi bi-question-circle text-muted small" data-bs-toggle="tooltip" title="Revenue facturado o confirmado al mes en curso."></i>
-                                    <?php if ($canEdit('financial_actual_revenue')): ?>
-                                    <i class="bi bi-pencil-fill text-success small" title="Campo editable"></i>
+                            <?php endforeach; ?>
+                            <div class="col-md-4">
+                                <label for="<?= $revenueTotalField ?>" class="form-label">
+                                    <?= $revenueSpec['label'] ?> (B2B + B2C)
+                                    <i class="bi bi-question-circle text-muted small" data-bs-toggle="tooltip" title="<?= htmlspecialchars($revenueSpec['help']) ?>"></i>
+                                    <?php if ($revenuePending): ?>
+                                    <span class="kodigo-pill ms-1" data-tone="warning" data-revenue-pending="<?= $revenueMetric ?>"><span class="kodigo-pill__dot" aria-hidden="true"></span>Sin desglose</span>
                                     <?php endif; ?>
                                 </label>
-                                <input type="text" inputmode="decimal" pattern="^\d+(\.\d{1,2})?$"
-                                       data-decimal-input
-                                       class="<?= $fieldClass('financial_actual_revenue') ?> <?= $canEdit('financial_actual_revenue') ? 'border-success' : '' ?>"
-                                       id="financial_actual_revenue" name="financial_actual_revenue"
-                                       <?= $disabled('financial_actual_revenue') ?>
-                                       value="<?= htmlspecialchars((string) ($cohort['financial_actual_revenue'] ?? 0)) ?>">
+                                <input type="text" class="form-control bg-light text-muted" id="<?= $revenueTotalField ?>"
+                                       value="<?= $revenueTotalValue ?>" readonly tabindex="-1"
+                                       data-revenue-total="<?= $revenueMetric ?>" data-legacy-total="<?= $revenuePending ? $revenueTotalValue : '0.00' ?>">
+                                <?php if ($revenuePending): ?>
+                                <div class="form-text">Total histórico sin separar por modelo. Completa B2B y B2C juntos (0 es válido).</div>
+                                <?php endif; ?>
                             </div>
                         </div>
+                        <?php endforeach; ?>
                     </div>
 
                     <!-- ─── Fechas de Entrenamiento ────────────── -->

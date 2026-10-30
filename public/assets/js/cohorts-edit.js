@@ -33,7 +33,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const sanitizedValue = sanitizeDecimalValue(input.value);
                 input.value = sanitizedValue;
 
-                if (sanitizedValue === '' || !isValidDecimalValue(sanitizedValue)) {
+                // EDIT-004: empty is "no data" (NULL); only a typed amount must be valid.
+                if (sanitizedValue !== '' && !isValidDecimalValue(sanitizedValue)) {
                     input.setCustomValidity('Ingresa un monto valido mayor o igual a 0 con hasta 2 decimales.');
                     hasInvalidDecimal = true;
                 } else {

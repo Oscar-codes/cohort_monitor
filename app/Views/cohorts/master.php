@@ -257,7 +257,11 @@ if (!function_exists('masterStatusTone')) {
 
                         $targetRevenue = max(0.0, (float) ($cohort['financial_target_revenue'] ?? 0));
                         $actualRevenue = max(0.0, (float) ($cohort['financial_actual_revenue'] ?? 0));
-                        $revenueProgress = $targetRevenue > 0 ? min(100, (int) round(($actualRevenue / $targetRevenue) * 100)) : 0;
+                        // P4 (EDIT-004): the real % (exceeding the target is valid); only the bar is capped at 100.
+                        $revenueProgress = $targetRevenue > 0 ? (int) round(($actualRevenue / $targetRevenue) * 100) : 0;
+                        $revenueBar = min(100, $revenueProgress);
+                        $revenuePending = \App\Services\CohortService::revenueBreakdownPending($cohort, 'financial_target_revenue')
+                            || \App\Services\CohortService::revenueBreakdownPending($cohort, 'financial_actual_revenue');
 
                         $semaphore = 'Alto riesgo';
                         $semaphoreTone = 'danger';
@@ -297,7 +301,10 @@ if (!function_exists('masterStatusTone')) {
                                     <span><?= htmlspecialchars(masterCurrency($actualRevenue)) ?> / <?= htmlspecialchars(masterCurrency($targetRevenue)) ?></span>
                                     <span><?= $revenueProgress ?>%</span>
                                 </div>
-                                <div class="dashboard-mini-progress"><span data-style-width="<?= $revenueProgress ?>%"></span></div>
+                                <div class="dashboard-mini-progress"><span data-style-width="<?= $revenueBar ?>%"></span></div>
+                                <?php if ($revenuePending): ?>
+                                <span class="kodigo-pill mt-1" data-tone="warning" data-revenue-pending><span class="kodigo-pill__dot" aria-hidden="true"></span>Sin desglose</span>
+                                <?php endif; ?>
                             </td>
 <td>
                                 <span class="kodigo-pill" data-tone="<?= htmlspecialchars($semaphoreTone) ?>"><span class="kodigo-pill__dot" aria-hidden="true"></span><?= htmlspecialchars($semaphore) ?></span>

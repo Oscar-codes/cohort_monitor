@@ -145,6 +145,7 @@ function runScenario(array $spec): void
         b2c_admission_target INTEGER NOT NULL DEFAULT 0, b2b_admissions INTEGER NOT NULL DEFAULT 0,
         b2c_admissions INTEGER NOT NULL DEFAULT 0, incaf_enrolled INTEGER, incaf_b2b INTEGER, incaf_b2c INTEGER,
         financial_target_revenue NUMERIC NOT NULL DEFAULT 0, financial_actual_revenue NUMERIC NOT NULL DEFAULT 0,
+        financial_target_revenue_b2b NUMERIC, financial_target_revenue_b2c NUMERIC, financial_actual_revenue_b2b NUMERIC, financial_actual_revenue_b2c NUMERIC,
         admission_deadline_date TEXT, start_date TEXT, end_date TEXT, related_project TEXT, assigned_coach TEXT,
         bootcamp_type TEXT, area TEXT, assigned_class_schedule TEXT,
         training_status TEXT NOT NULL DEFAULT 'not_started',

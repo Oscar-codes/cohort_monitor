@@ -62,7 +62,7 @@ function fixture(int $size): MeasuredPDO
         id INTEGER PRIMARY KEY, cohort_code TEXT, name TEXT, correlative_number INTEGER,
         total_admission_target INTEGER, b2b_admission_target INTEGER, b2c_admission_target INTEGER,
         b2b_admissions INTEGER, b2c_admissions INTEGER, financial_target_revenue NUMERIC,
-        financial_actual_revenue NUMERIC, admission_deadline_date TEXT, start_date TEXT, end_date TEXT,
+        financial_actual_revenue NUMERIC, financial_target_revenue_b2b NUMERIC, financial_target_revenue_b2c NUMERIC, financial_actual_revenue_b2b NUMERIC, financial_actual_revenue_b2c NUMERIC, admission_deadline_date TEXT, start_date TEXT, end_date TEXT,
         related_project TEXT, assigned_coach TEXT, bootcamp_type TEXT, area TEXT,
         assigned_class_schedule TEXT, training_status TEXT, created_at TEXT, updated_at TEXT);
         CREATE TABLE users (id INTEGER PRIMARY KEY, full_name TEXT, role TEXT);

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // Isolated regression: synthetic SQLite data, no .env or operational database.
+define('APP_ROOT', dirname(__DIR__)); // finance.php includes partials/revenue-rules.php (EDIT-004)
 spl_autoload_register(static function (string $class): void {
     if (str_starts_with($class, 'App\\')) {
         require dirname(__DIR__) . '/app/' . str_replace('\\', '/', substr($class, 4)) . '.php';
@@ -21,12 +22,13 @@ $pdo->exec("CREATE TABLE cohorts (
     id INTEGER PRIMARY KEY, start_date TEXT, bootcamp_type TEXT, related_project TEXT,
     b2b_admission_target INTEGER, b2c_admission_target INTEGER, total_admission_target INTEGER,
     b2b_admissions INTEGER, b2c_admissions INTEGER,
-    financial_target_revenue NUMERIC, financial_actual_revenue NUMERIC);
+    financial_target_revenue NUMERIC, financial_actual_revenue NUMERIC,
+    financial_target_revenue_b2b NUMERIC, financial_target_revenue_b2c NUMERIC, financial_actual_revenue_b2b NUMERIC, financial_actual_revenue_b2c NUMERIC);
     INSERT INTO cohorts VALUES
-    (1, '2026-01-01', 'Alpha', 'Test', 10, 20, 30, 2, 3, 1000.25, 800.50),
-    (2, '2026-01-15', 'Alpha', 'Test', 0, 20, 20, 0, 4, 2000.50, 1200.25),
-    (3, '2026-02-01', 'Beta', 'Test', 10, 0, 10, 1, 0, 500.25, 2500.75),
-    (4, '2026-03-01', 'Null', 'Test', 0, 0, 0, 0, 0, NULL, NULL)");
+    (1, '2026-01-01', 'Alpha', 'Test', 10, 20, 30, 2, 3, 1000.25, 800.50, NULL, NULL, NULL, NULL),
+    (2, '2026-01-15', 'Alpha', 'Test', 0, 20, 20, 0, 4, 2000.50, 1200.25, NULL, NULL, NULL, NULL),
+    (3, '2026-02-01', 'Beta', 'Test', 10, 0, 10, 1, 0, 500.25, 2500.75, NULL, NULL, NULL, NULL),
+    (4, '2026-03-01', 'Null', 'Test', 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL)");
 $reflection = new ReflectionClass(App\Core\Database::class);
 $db = $reflection->newInstanceWithoutConstructor();
 $reflection->getProperty('pdo')->setValue($db, $pdo);

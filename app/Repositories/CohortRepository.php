@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Core\Database;
+use App\Services\CohortService;
 use App\Services\CohortStatus;
 
 /**
@@ -17,6 +18,8 @@ use App\Services\CohortStatus;
  *   b2b_admissions, b2c_admissions,
  *   incaf_enrolled, incaf_b2b, incaf_b2c,
  *   financial_target_revenue, financial_actual_revenue,
+ *   financial_target_revenue_b2b, financial_target_revenue_b2c,
+ *   financial_actual_revenue_b2b, financial_actual_revenue_b2c,
  *   admission_deadline_date, start_date, end_date,
  *   related_project, assigned_coach, bootcamp_type, area,
  *   assigned_class_schedule, training_status,
@@ -172,6 +175,8 @@ class CohortRepository
                 b2b_admissions, b2c_admissions,
                 incaf_enrolled, incaf_b2b, incaf_b2c,
                 financial_target_revenue, financial_actual_revenue,
+                financial_target_revenue_b2b, financial_target_revenue_b2c,
+                financial_actual_revenue_b2b, financial_actual_revenue_b2c,
                 admission_deadline_date, start_date, end_date,
                 related_project, assigned_coach, bootcamp_type, area,
                 assigned_class_schedule, training_status
@@ -181,6 +186,8 @@ class CohortRepository
                 :b2b_admissions, :b2c_admissions,
                 :incaf_enrolled, :incaf_b2b, :incaf_b2c,
                 :financial_target_revenue, :financial_actual_revenue,
+                :financial_target_revenue_b2b, :financial_target_revenue_b2c,
+                :financial_actual_revenue_b2b, :financial_actual_revenue_b2c,
                 :admission_deadline_date, :start_date, :end_date,
                 :related_project, :assigned_coach, :bootcamp_type, :area,
                 :assigned_class_schedule, :training_status
@@ -208,6 +215,10 @@ class CohortRepository
                 incaf_b2c = :incaf_b2c,
                 financial_target_revenue = :financial_target_revenue,
                 financial_actual_revenue = :financial_actual_revenue,
+                financial_target_revenue_b2b = :financial_target_revenue_b2b,
+                financial_target_revenue_b2c = :financial_target_revenue_b2c,
+                financial_actual_revenue_b2b = :financial_actual_revenue_b2b,
+                financial_actual_revenue_b2c = :financial_actual_revenue_b2c,
                 admission_deadline_date = :admission_deadline_date,
                 start_date = :start_date,
                 end_date = :end_date,
@@ -403,6 +414,38 @@ class CohortRepository
         return $this->db->query($sql, $params);
     }
 
+    /**
+     * EDIT-004: totals still "sin desglose" (total > 0, B2B and B2C NULL) for
+     * the filtered cohorts, same rule as CohortService::revenueBreakdownPending().
+     *
+     * @return array{target_amount: float, target_cohorts: int, actual_amount: float, actual_cohorts: int}
+     */
+    public function getRevenueBreakdownPending(array $filters = []): array
+    {
+        $targetPending = 'c.financial_target_revenue > 0 AND c.financial_target_revenue_b2b IS NULL AND c.financial_target_revenue_b2c IS NULL';
+        $actualPending = 'c.financial_actual_revenue > 0 AND c.financial_actual_revenue_b2b IS NULL AND c.financial_actual_revenue_b2c IS NULL';
+        $sql = "SELECT
+                COALESCE(SUM(CASE WHEN {$targetPending} THEN c.financial_target_revenue ELSE 0 END), 0) AS target_amount,
+                COALESCE(SUM(CASE WHEN {$targetPending} THEN 1 ELSE 0 END), 0) AS target_cohorts,
+                COALESCE(SUM(CASE WHEN {$actualPending} THEN c.financial_actual_revenue ELSE 0 END), 0) AS actual_amount,
+                COALESCE(SUM(CASE WHEN {$actualPending} THEN 1 ELSE 0 END), 0) AS actual_cohorts
+            FROM cohorts c";
+
+        [$where, $params] = $this->buildFilters($filters);
+        if (!empty($where)) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+
+        $row = $this->db->query($sql, $params)[0] ?? [];
+
+        return [
+            'target_amount'  => (float) ($row['target_amount'] ?? 0),
+            'target_cohorts' => (int) ($row['target_cohorts'] ?? 0),
+            'actual_amount'  => (float) ($row['actual_amount'] ?? 0),
+            'actual_cohorts' => (int) ($row['actual_cohorts'] ?? 0),
+        ];
+    }
+
     public function findActiveCoaches(array $filters = []): array
     {
         $sql = $this->baseSelect() . "
@@ -467,6 +510,10 @@ class CohortRepository
                 c.incaf_b2c,
                 c.financial_target_revenue,
                 c.financial_actual_revenue,
+                c.financial_target_revenue_b2b,
+                c.financial_target_revenue_b2c,
+                c.financial_actual_revenue_b2b,
+                c.financial_actual_revenue_b2c,
                 c.admission_deadline_date,
                 c.start_date,
                 c.end_date,
@@ -636,6 +683,14 @@ class CohortRepository
         $b2bTarget   = max(0, (int) ($data['b2b_admission_target'] ?? 0));
         $b2cTarget   = max(0, (int) ($data['b2c_admission_target'] ?? 0));
 
+        // EDIT-004: parts NULL = no data; totals always derived from them
+        // (kept only while both parts are NULL: "sin desglose" or 0).
+        $revenueParts = [];
+        foreach (CohortService::REVENUE_BREAKDOWN_FIELDS as $field) {
+            $revenueParts[$field] = $this->nullableNonNegativeAmount($data[$field] ?? null);
+        }
+        $revenueTotals = CohortService::revenueTotals($revenueParts + $data);
+
         return [
             'cohort_code'              => trim((string) ($data['cohort_code'] ?? '')),
             'name'                     => trim((string) ($data['name'] ?? '')),
@@ -648,8 +703,12 @@ class CohortRepository
             'incaf_enrolled'           => $this->nullableNonNegativeInt($data['incaf_enrolled'] ?? null),
             'incaf_b2b'                => $this->nullableNonNegativeInt($data['incaf_b2b'] ?? null),
             'incaf_b2c'                => $this->nullableNonNegativeInt($data['incaf_b2c'] ?? null),
-            'financial_target_revenue' => max(0.0, (float) ($data['financial_target_revenue'] ?? 0)),
-            'financial_actual_revenue' => max(0.0, (float) ($data['financial_actual_revenue'] ?? 0)),
+            'financial_target_revenue' => $revenueTotals['financial_target_revenue'],
+            'financial_actual_revenue' => $revenueTotals['financial_actual_revenue'],
+            'financial_target_revenue_b2b' => $revenueParts['financial_target_revenue_b2b'],
+            'financial_target_revenue_b2c' => $revenueParts['financial_target_revenue_b2c'],
+            'financial_actual_revenue_b2b' => $revenueParts['financial_actual_revenue_b2b'],
+            'financial_actual_revenue_b2c' => $revenueParts['financial_actual_revenue_b2c'],
             // EDIT-003: always derived from the resulting start date; any value received is ignored.
             'admission_deadline_date'  => CohortStatus::admissionDeadline($startDate),
             'start_date'               => $startDate,
@@ -678,6 +737,14 @@ class CohortRepository
             return null;
         }
         return max(0, (int) $value);
+    }
+
+    private function nullableNonNegativeAmount($value): ?float
+    {
+        if ($value === null || trim((string) $value) === '') {
+            return null;
+        }
+        return round(max(0.0, (float) $value), 2);
     }
 
     private function emptyToNull($value): ?string

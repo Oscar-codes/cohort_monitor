@@ -40,6 +40,37 @@ class CohortService
     /** EDIT-001: admissions fields that only exist for INCAF projects (NULL = no data). */
     public const INCAF_FIELDS = ['incaf_enrolled', 'incaf_b2b', 'incaf_b2c'];
 
+    /**
+     * EDIT-004: each revenue total and its [B2B, B2C] parts (NULL = no data).
+     * Totals never come from input: CohortRepository::prepareData() derives
+     * them with revenueTotals().
+     */
+    public const REVENUE_BREAKDOWN = [
+        'financial_target_revenue' => ['financial_target_revenue_b2b', 'financial_target_revenue_b2c'],
+        'financial_actual_revenue' => ['financial_actual_revenue_b2b', 'financial_actual_revenue_b2c'],
+    ];
+
+    /** EDIT-004: the four editable revenue fields. */
+    public const REVENUE_BREAKDOWN_FIELDS = [
+        'financial_target_revenue_b2b',
+        'financial_target_revenue_b2c',
+        'financial_actual_revenue_b2b',
+        'financial_actual_revenue_b2c',
+    ];
+
+    /** Largest DECIMAL(12,2) value: each part and their sum must fit. */
+    public const REVENUE_MAX = 9999999999.99;
+
+    /** Labels for messages and audit_log ("Meta B2B/B2C" are admission targets). */
+    public const REVENUE_LABELS = [
+        'financial_target_revenue'     => 'Meta ingresos',
+        'financial_actual_revenue'     => 'Ingreso actual',
+        'financial_target_revenue_b2b' => 'Meta ingresos B2B',
+        'financial_target_revenue_b2c' => 'Meta ingresos B2C',
+        'financial_actual_revenue_b2b' => 'Ingreso actual B2B',
+        'financial_actual_revenue_b2c' => 'Ingreso actual B2C',
+    ];
+
     /** Reactivating a cancelled cohort: its status goes back to the date rule. */
     public const ACTION_REACTIVATE = 'reactivate';
 
@@ -217,6 +248,16 @@ class CohortService
     }
 
     /**
+     * EDIT-004: "sin desglose" amounts and cohorts for the filtered cohorts.
+     *
+     * @return array{target_amount: float, target_cohorts: int, actual_amount: float, actual_cohorts: int}
+     */
+    public function getRevenueBreakdownPending(array $filters = []): array
+    {
+        return $this->cohortRepo->getRevenueBreakdownPending($this->normalizeFilters($filters));
+    }
+
+    /**
      * Get a single cohort by ID with calculated milestone dates.
      */
     public function getCohortById(int $id): ?array
@@ -260,6 +301,102 @@ class CohortService
         return $data;
     }
 
+    // ─── Revenue breakdown (EDIT-004) ────────────────────
+
+    /** "Sin desglose": a total > 0 whose B2B and B2C parts are both NULL (historical total). */
+    public static function revenueBreakdownPending(array $row, string $total): bool
+    {
+        [$b2b, $b2c] = self::REVENUE_BREAKDOWN[$total];
+        return self::isBlankAmount($row[$b2b] ?? null)
+            && self::isBlankAmount($row[$b2c] ?? null)
+            && (float) ($row[$total] ?? 0) > 0;
+    }
+
+    /**
+     * The totals of a row. With a B2B or B2C value: total = B2B + B2C (a
+     * missing part counts as 0). With neither, the stored total is kept
+     * ("sin desglose", or 0).
+     *
+     * @return array<string, float> total field => amount
+     */
+    public static function revenueTotals(array $row): array
+    {
+        $totals = [];
+        foreach (self::REVENUE_BREAKDOWN as $total => [$b2b, $b2c]) {
+            $partB2b = $row[$b2b] ?? null;
+            $partB2c = $row[$b2c] ?? null;
+            $totals[$total] = self::isBlankAmount($partB2b) && self::isBlankAmount($partB2c)
+                ? round(max(0.0, (float) ($row[$total] ?? 0)), 2)
+                : round(max(0.0, (float) $partB2b) + max(0.0, (float) $partB2c), 2);
+        }
+
+        return $totals;
+    }
+
+    private static function isBlankAmount(mixed $value): bool
+    {
+        return $value === null || trim((string) $value) === '';
+    }
+
+    /**
+     * Revenue on save. Totals sent by the caller are ignored. For each total
+     * whose parts are being saved:
+     *  - "sin desglose": both parts or neither (0 is valid); one alone is
+     *    rejected, so the historical total is never silently reduced;
+     *  - otherwise one part is enough (the other counts as 0) and clearing
+     *    both leaves the total at 0.
+     * The resulting totals go into $data so the audit sees them.
+     *
+     * @throws \InvalidArgumentException
+     */
+    private function applyRevenueRules(array $old, array $data): array
+    {
+        foreach (array_keys(self::REVENUE_BREAKDOWN) as $total) {
+            unset($data[$total]);
+        }
+        foreach (self::REVENUE_BREAKDOWN_FIELDS as $field) {
+            if (array_key_exists($field, $data) && self::isBlankAmount($data[$field])) {
+                $data[$field] = null;
+            }
+        }
+
+        foreach (self::REVENUE_BREAKDOWN as $total => [$b2b, $b2c]) {
+            if (!array_key_exists($b2b, $data) && !array_key_exists($b2c, $data)) {
+                continue;
+            }
+
+            $merged = array_merge($old, $data);
+            $hasB2b = !self::isBlankAmount($merged[$b2b] ?? null);
+            $hasB2c = !self::isBlankAmount($merged[$b2c] ?? null);
+
+            if (self::revenueBreakdownPending($old, $total)) {
+                if ($hasB2b !== $hasB2c) {
+                    throw new \InvalidArgumentException(sprintf(
+                        '%s no tiene desglose (total histórico $%s): completa %s y %s juntos; 0 es válido.',
+                        self::REVENUE_LABELS[$total],
+                        number_format((float) $old[$total], 2),
+                        self::REVENUE_LABELS[$b2b],
+                        self::REVENUE_LABELS[$b2c]
+                    ));
+                }
+            } elseif (!$hasB2b && !$hasB2c) {
+                $data[$total] = 0.0;
+            }
+
+            if ((float) ($merged[$b2b] ?? 0) + (float) ($merged[$b2c] ?? 0) > self::REVENUE_MAX) {
+                throw new \InvalidArgumentException(sprintf(
+                    '%s (B2B + B2C) no puede superar $%s.',
+                    self::REVENUE_LABELS[$total],
+                    number_format(self::REVENUE_MAX, 2)
+                ));
+            }
+
+            $data[$total] = self::revenueTotals(array_merge($old, $data))[$total];
+        }
+
+        return $data;
+    }
+
     // ─── Writes ──────────────────────────────────────────
 
     /**
@@ -271,6 +408,7 @@ class CohortService
         $data['training_status'] = self::STATUS_NOT_STARTED;
         $this->assertRequiredFields($data);
         $this->validate($data);
+        $data = $this->applyRevenueRules([], $data);
         return $this->cohortRepo->create($data);
     }
 
@@ -282,6 +420,7 @@ class CohortService
         $this->assertStatusIsNotManuallyEditable($data);
         $data = self::applyIncafRule($this->normalizeCohortData($data), $data['related_project'] ?? null);
         $this->validate($data);
+        $data = $this->applyRevenueRules($this->getCohortById($id) ?? [], $data);
         return $this->cohortRepo->update($id, $data);
     }
 
@@ -299,6 +438,7 @@ class CohortService
         // Validate only the fields that are being updated
         $data = $this->normalizeCohortData($data);
         $this->validatePartial($data);
+        $data = $this->applyRevenueRules($old ?? [], $data);
 
         // DATA-002: an edit that sends a required field (the admin form) must
         // leave the cohort complete. Limited roles never send them. Cancelled
@@ -628,12 +768,19 @@ class CohortService
             }
         }
 
-        $revenueFields = ['financial_target_revenue', 'financial_actual_revenue'];
-        foreach ($revenueFields as $field) {
-            if (array_key_exists($field, $data)) {
-                if (!$this->isNonNegativeDecimal($data[$field])) {
-                    throw new \InvalidArgumentException("El campo {$field} debe ser un monto positivo.");
-                }
+        // EDIT-004: revenue parts are optional (NULL = no data); otherwise a
+        // non-negative amount with up to 2 decimals. Totals are not validated:
+        // they are never taken from input.
+        foreach (self::REVENUE_BREAKDOWN_FIELDS as $field) {
+            if (!array_key_exists($field, $data) || self::isBlankAmount($data[$field])) {
+                continue;
+            }
+            $label = self::REVENUE_LABELS[$field];
+            if (!$this->isNonNegativeDecimal($data[$field])) {
+                throw new \InvalidArgumentException("{$label} debe ser un monto positivo con hasta 2 decimales.");
+            }
+            if ((float) $data[$field] > self::REVENUE_MAX) {
+                throw new \InvalidArgumentException("{$label} no puede superar $" . number_format(self::REVENUE_MAX, 2) . '.');
             }
         }
 
@@ -823,11 +970,14 @@ class CohortService
         return $value !== '' && preg_match('/^\d+(\.\d{1,2})?$/', $value) === 1;
     }
 
+    private static function auditAmount(mixed $value): ?string
+    {
+        return self::isBlankAmount($value) ? null : number_format((float) $value, 2, '.', '');
+    }
+
     private function auditPartialChanges(array $old, array $new): void
     {
-        $fields = [
-            'financial_target_revenue' => 'Meta ingresos',
-            'financial_actual_revenue' => 'Ingreso actual',
+        $fields = self::REVENUE_LABELS + [
             'b2b_admissions' => 'Inscritos B2B',
             'b2c_admissions' => 'Inscritos B2C',
             'b2b_admission_target' => 'Meta B2B',
@@ -841,9 +991,22 @@ class CohortService
         $oldValues = [];
         $newValues = [];
         foreach ($fields as $key => $label) {
-            if (array_key_exists($key, $new) && (string) ($old[$key] ?? '') !== (string) $new[$key]) {
-                $oldValues[$label] = $old[$key] ?? null;
-                $newValues[$label] = $new[$key] ?? null;
+            if (!array_key_exists($key, $new)) {
+                continue;
+            }
+            $before = $old[$key] ?? null;
+            $after = $new[$key];
+            // EDIT-004: amounts compared at 2 decimals ("1000.00" = "1000"); NULL stays NULL.
+            if (isset(self::REVENUE_LABELS[$key])) {
+                $before = self::auditAmount($before);
+                $after = self::auditAmount($after);
+                $changed = $before !== $after;
+            } else {
+                $changed = (string) ($before ?? '') !== (string) $after;
+            }
+            if ($changed) {
+                $oldValues[$label] = $before;
+                $newValues[$label] = $after;
             }
         }
 

@@ -107,24 +107,46 @@
                         <div class="form-section-title">
                             <i class="bi bi-cash-coin"></i> Ingresos (USD)
                         </div>
+                        <?php require APP_ROOT . '/app/Views/partials/revenue-rules.php'; ?>
+                        <?php // EDIT-004: B2B / B2C are entered; totals are read-only (no name: never posted), cohort-revenue-totals.js previews them. ?>
                         <div class="row g-3">
-                            <div class="col-sm-6">
-                                <label for="financial_target_revenue" class="form-label">Meta de ingresos</label>
-                                <input type="number" class="form-control" id="financial_target_revenue" name="financial_target_revenue"
-                                       step="0.01" min="0" value="0"
+                            <div class="col-sm-4">
+                                <label for="financial_target_revenue_b2b" class="form-label">Meta ingresos B2B</label>
+                                <input type="number" class="form-control" id="financial_target_revenue_b2b" name="financial_target_revenue_b2b"
+                                       step="0.01" min="0" data-revenue-part="target">
+                            </div>
+                            <div class="col-sm-4">
+                                <label for="financial_target_revenue_b2c" class="form-label">Meta ingresos B2C</label>
+                                <input type="number" class="form-control" id="financial_target_revenue_b2c" name="financial_target_revenue_b2c"
+                                       step="0.01" min="0" data-revenue-part="target">
+                            </div>
+                            <div class="col-sm-4">
+                                <label for="financial_target_revenue" class="form-label">Meta de ingresos (B2B + B2C)</label>
+                                <input type="text" class="form-control bg-light text-muted" id="financial_target_revenue"
+                                       value="0.00" readonly tabindex="-1" data-revenue-total="target" data-legacy-total="0.00"
                                        aria-describedby="financial_target_help">
                             </div>
-                            <div class="col-sm-6">
-                                <label for="financial_actual_revenue" class="form-label">Ingreso actual</label>
-                                <input type="number" class="form-control" id="financial_actual_revenue" name="financial_actual_revenue"
-                                       step="0.01" min="0" value="0"
+                            <div class="col-sm-4">
+                                <label for="financial_actual_revenue_b2b" class="form-label">Ingreso actual B2B</label>
+                                <input type="number" class="form-control" id="financial_actual_revenue_b2b" name="financial_actual_revenue_b2b"
+                                       step="0.01" min="0" data-revenue-part="actual">
+                            </div>
+                            <div class="col-sm-4">
+                                <label for="financial_actual_revenue_b2c" class="form-label">Ingreso actual B2C</label>
+                                <input type="number" class="form-control" id="financial_actual_revenue_b2c" name="financial_actual_revenue_b2c"
+                                       step="0.01" min="0" data-revenue-part="actual">
+                            </div>
+                            <div class="col-sm-4">
+                                <label for="financial_actual_revenue" class="form-label">Ingreso actual (B2B + B2C)</label>
+                                <input type="text" class="form-control bg-light text-muted" id="financial_actual_revenue"
+                                       value="0.00" readonly tabindex="-1" data-revenue-total="actual" data-legacy-total="0.00"
                                        aria-describedby="financial_actual_help">
                             </div>
                         </div>
                         <div class="row g-3 mt-1">
                             <div class="col-12">
-                                <div id="financial_target_help" class="form-text">Meta acumulada del cohorte; visible en /cohorts/finance y tarjetas del dashboard.</div>
-                                <div id="financial_actual_help" class="form-text">Ingreso real acumulado; si falta, la página de finanzas mostrará $0.00 en esa fila.</div>
+                                <div id="financial_target_help" class="form-text">Los totales se calculan como B2B + B2C (un campo vacío cuenta como 0); visibles en /cohorts/finance y Plan Maestro.</div>
+                                <div id="financial_actual_help" class="form-text">Superar la meta es válido. Vacío = sin dato; usa 0 si no hay ingreso en ese canal.</div>
                             </div>
                         </div>
                     </div>

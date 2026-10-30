@@ -121,11 +121,14 @@ check(flashError($res) === '' && cohort($res, OLD_INCOMPLETE_ID)['related_projec
 $report[] = 'admin edita vieja incompleta -> bloqueada hasta completar proyecto y fechas';
 
 // ─── 3. Limited roles are never blocked by the old incomplete data ──────
-foreach (['admissions_b2b' => ['b2b_admissions', '4'], 'admissions_b2c' => ['b2c_admissions', '6'], 'finance' => ['financial_actual_revenue', '150.50']] as $role => [$field, $value]) {
+foreach (['admissions_b2b' => ['b2b_admissions', '4'], 'admissions_b2c' => ['b2c_admissions', '6'], 'finance' => ['financial_actual_revenue_b2b', '150.50']] as $role => [$field, $value]) {
     $res = update($role, OLD_INCOMPLETE_ID, adminForm('OLDINC', ['related_project' => '', 'start_date' => '', 'end_date' => '', $field => $value]));
     check(flashError($res) === '', "{$role}: not blocked, got " . flashError($res));
     $row = cohort($res, OLD_INCOMPLETE_ID);
     check((float) $row[$field] === (float) $value, "{$role}: {$field} saved");
+    if ($role === 'finance') {
+        check((float) $row['financial_actual_revenue'] === 150.5, 'finance: total = B2B + B2C (EDIT-004)');
+    }
     check($row['related_project'] === null && $row['start_date'] === null, "{$role}: other fields untouched");
     $report[] = sprintf('%-15s edita %-24s -> guardado (cohorte sigue incompleta)', $role, $field);
 }
@@ -224,6 +227,7 @@ function runScenario(array $spec): void
         b2c_admission_target INTEGER NOT NULL DEFAULT 0, b2b_admissions INTEGER NOT NULL DEFAULT 0,
         b2c_admissions INTEGER NOT NULL DEFAULT 0, incaf_enrolled INTEGER, incaf_b2b INTEGER, incaf_b2c INTEGER,
         financial_target_revenue NUMERIC NOT NULL DEFAULT 0, financial_actual_revenue NUMERIC NOT NULL DEFAULT 0,
+        financial_target_revenue_b2b NUMERIC, financial_target_revenue_b2c NUMERIC, financial_actual_revenue_b2b NUMERIC, financial_actual_revenue_b2c NUMERIC,
         admission_deadline_date TEXT, start_date TEXT, end_date TEXT, related_project TEXT, assigned_coach TEXT,
         bootcamp_type TEXT, area TEXT, assigned_class_schedule TEXT,
         training_status TEXT NOT NULL DEFAULT 'not_started',
