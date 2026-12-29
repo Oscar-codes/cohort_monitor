@@ -93,11 +93,6 @@ body {
     height: 6px;
 }
 
-.dashboard-recent-name {
-    font-size: 0.75rem;
-    max-width: 240px;
-}
-
 .import-col-row {
     width: 80px;
 }
@@ -1750,6 +1745,15 @@ body {
     gap: 0.65rem;
 }
 
+/* DASH-011: full-width block; columns keep the alerts above the fold. */
+.dashboard-alert-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+
+.dashboard-alert-list .dashboard-alert-item {
+    padding: 0.5rem 0.75rem;
+}
+
 .dashboard-upcoming-item,
 .dashboard-alert-item {
     align-items: center;
@@ -1838,16 +1842,6 @@ body {
 
 .dashboard-alert-dot.is-danger {
     background: var(--app-danger);
-}
-
-.dashboard-table-wrap {
-    border: 1px solid var(--app-border);
-    border-radius: 12px;
-}
-
-.dashboard-table thead th {
-    background: var(--app-surface-muted);
-    border-bottom: 1px solid var(--app-border);
 }
 
 .dashboard-system-note {

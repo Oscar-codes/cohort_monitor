@@ -56,7 +56,6 @@ class DashboardController extends Controller
                 'riskComments'      => [],
                 'atRiskStages'      => [],
                 'upcomingCohorts'   => [],
-                'recentCohorts'     => [],
                 'byType'            => [],
                 'statusBreakdown'   => [],
                 'loadError'         => 'No se pudo cargar el dashboard en este momento.',

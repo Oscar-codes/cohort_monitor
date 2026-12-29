@@ -581,3 +581,13 @@ y evidencias
 - Fuentes: [barra](../../app/Views/partials/header.php), [layout](../../app/Views/layouts/main.php), [Dashboard](../../app/Views/dashboard/index.php), [Cohortes](../../app/Views/cohorts/index.php), [Plan Maestro](../../app/Views/cohorts/master.php), [estilos](../../public/assets/css/app.css), [app.js](../../public/assets/js/app.js), [regresión](../../tests/ui_header_actions.php).
 - Comprobación: `php tests/ui_header_actions.php` satisfactorio (SQLite en memoria, Router real): 29 combinaciones de rol y vista, 11 juegos de filtros con CSV y XLSX iguales a la matriz, "Restablecer" limpia campos, chips, tarjetas y matriz, y 17 mutaciones que hacen fallar el test. Medición en Chrome a 360, 768, 992, 1200 y 1440 px, con el menú abierto y colapsado y un nombre largo: sin desborde horizontal en las cinco páginas medidas.
 - Límite: `tests/dashboard_queries.php` sigue fallando como antes; además de las columnas INCAF le faltan `DATE_FORMAT` en SQLite y actualizar el número de consultas esperado. "Ver finanzas" sigue respondiendo 403 a Marketing (fuera de alcance).
+
+### E-034
+
+- Fecha: 2026-12-29.
+- Tickets: COH-002, PM-004, DASH-010, DASH-011.
+- Resultado: Verificado en pruebas sintéticas y en render local; falta QA manual con la aplicación real.
+- Alcance: en Cohortes, las tarjetas pasan a estar entre el banner y los filtros. En el Plan Maestro, la primera columna de la matriz se llama "Cohort", igual que la columna A de CSV y XLSX (antes "Codigo", `cohort_code`); "Cohorte" (columna B) sigue siendo el nombre. En el Dashboard se elimina "Cohortes recientes", con su consulta, variable y estilos, y "Alertas recientes" sube entre las tarjetas KPI y "Acciones rápidas", con un mensaje de una línea si no hay alertas. No cambia qué se cuenta como alerta (DASH-005 sigue pendiente).
+- Fuentes: [Cohortes](../../app/Views/cohorts/index.php), [Plan Maestro](../../app/Views/cohorts/master.php), [exportaciones](../../app/Controllers/CohortController.php), [Dashboard](../../app/Views/dashboard/index.php), [DashboardService](../../app/Services/DashboardService.php), [estilos](../../public/assets/css/app.css), [regresión](../../tests/ui_header_actions.php).
+- Comprobación: `php tests/ui_header_actions.php` satisfactorio (SQLite en memoria, Router real), con 26 mutaciones que hacen fallar el test. Medición en Chrome a 1366×768: tarjetas de Cohortes y hasta 10 alertas visibles sin scroll.
+- Límite: el cambio de "Codigo" a "Cohort" puede romper a quien lea las exportaciones por nombre de columna (por ejemplo Power BI); las posiciones no cambian. `CohortRepository::findFirst()` se conserva porque lo usa `tests/dashboard_queries.php`, que sigue fallando como antes.

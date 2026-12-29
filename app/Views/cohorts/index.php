@@ -342,6 +342,40 @@ foreach ($statusConfig as $statusKey => $cfg) {
     </div>
 </section>
 
+<!-- ── Summary cards ───────────────────────────────────── -->
+<?php
+// DATA-001: one card per status (same rule as the filter); they add up to "Resultados".
+$statusCardTone = [
+    CohortStatus::NOT_STARTED => 'secondary',
+    CohortStatus::IN_PROGRESS => 'info',
+    CohortStatus::COMPLETED   => 'success',
+    CohortStatus::CANCELLED   => 'danger',
+    CohortStatus::NO_DATES    => 'warning',
+];
+?>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cohort-summary-card cohort-summary-card--primary" data-kodigo-reveal>
+            <span><i class="bi bi-search"></i></span>
+            <div>
+                <strong data-status-card="total"><?= count($cohorts) ?></strong>
+                <small>Resultados</small>
+            </div>
+        </div>
+    </div>
+    <?php foreach ($statusCounts as $statusKey => $statusCount): ?>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="cohort-summary-card cohort-summary-card--<?= $statusCardTone[$statusKey] ?>" data-kodigo-reveal>
+            <span><i class="bi <?= CohortStatus::icon($statusKey) ?>"></i></span>
+            <div>
+                <strong data-status-card="<?= $statusKey ?>"><?= $statusCount ?></strong>
+                <small><?= htmlspecialchars(CohortStatus::label($statusKey)) ?></small>
+            </div>
+        </div>
+    </div>
+    <?php endforeach; ?>
+</div>
+
 <!-- ── Filtros ──────────────────────────────────────────── -->
 <div class="kodigo-card cohort-filter-panel mb-4" id="cohort-filters" data-elevation="1">
     <div class="kodigo-card__header">
@@ -435,40 +469,6 @@ foreach ($statusConfig as $statusKey => $cfg) {
 
         <?php require APP_ROOT . '/app/Views/partials/active-filters.php'; ?>
     </div>
-</div>
-
-<!-- ── Summary cards ───────────────────────────────────── -->
-<?php
-// DATA-001: one card per status (same rule as the filter); they add up to "Resultados".
-$statusCardTone = [
-    CohortStatus::NOT_STARTED => 'secondary',
-    CohortStatus::IN_PROGRESS => 'info',
-    CohortStatus::COMPLETED   => 'success',
-    CohortStatus::CANCELLED   => 'danger',
-    CohortStatus::NO_DATES    => 'warning',
-];
-?>
-<div class="row g-3 mb-4">
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="cohort-summary-card cohort-summary-card--primary" data-kodigo-reveal>
-            <span><i class="bi bi-search"></i></span>
-            <div>
-                <strong data-status-card="total"><?= count($cohorts) ?></strong>
-                <small>Resultados</small>
-            </div>
-        </div>
-    </div>
-    <?php foreach ($statusCounts as $statusKey => $statusCount): ?>
-    <div class="col-6 col-md-4 col-xl-2">
-        <div class="cohort-summary-card cohort-summary-card--<?= $statusCardTone[$statusKey] ?>" data-kodigo-reveal>
-            <span><i class="bi <?= CohortStatus::icon($statusKey) ?>"></i></span>
-            <div>
-                <strong data-status-card="<?= $statusKey ?>"><?= $statusCount ?></strong>
-                <small><?= htmlspecialchars(CohortStatus::label($statusKey)) ?></small>
-            </div>
-        </div>
-    </div>
-    <?php endforeach; ?>
 </div>
 
 <!-- ════════════════════════════════════════════════════════

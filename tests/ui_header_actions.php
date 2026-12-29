@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 // DASH-001 / DASH-002 / COH-001 / PM-001 / PM-002 regression: where the global
-// actions live.
+// actions live; COH-002 / PM-004 / DASH-010 / DASH-011: order of the blocks and
+// name of the first column of the matrix.
 //  - Top bar (every view, every role): search field with its submit button inside,
 //    no compact-mode button, no "Nueva cohorte", role shown once under the name.
 //  - Dashboard banner without the role; "Acciones rápidas" keeps "Nueva cohorte".
@@ -10,6 +11,11 @@ declare(strict_types=1);
 //  - Plan Maestro: banner with "Ver finanzas" only; CSV / XLSX in the filter block
 //    and exporting exactly the rows on screen for every filter.
 //  - "Restablecer" clears every filter, reloads cards and matrix and removes chips.
+//  - Cohortes: banner, cards, filters, list; the cards follow the active filters.
+//  - "Cohort" is the first column (cohort_code) in the matrix, CSV and XLSX, with no
+//    repeated header.
+//  - Dashboard: no "Cohortes recientes"; "Alertas recientes" between the KPI cards
+//    and "Acciones rápidas", with a one-line message when there are none.
 //  - Mutation testing: each mutant is a patched COPY of app/, routes/ and the public
 //    CSS/JS in a temp folder; the same checks run against it and must fail.
 // Pages run in child PHP processes through the real Router, controllers and views.
@@ -18,7 +24,7 @@ declare(strict_types=1);
 
 const TODAY = '2026-10-05';
 const RESULT_MARKER = '@@UIHEADER@@';
-const PARALLEL = 6;
+const PARALLEL = 8;
 const REPO = __DIR__ . '/..';
 const PROJECT = 'Diseño & Código';
 const ROLES = [
@@ -64,12 +70,20 @@ const FILTERS = [
                            'end_date' => '2026-12-31', 'business_model' => 'b2b', 'cohort_status' => 'not_started', 'upcoming_days' => '30'],
 ];
 
+/** First row of both exports; positions must not move (EDIT-004). */
+const EXPORT_HEADERS = ['Cohort', 'Cohorte', 'Bootcamp name', 'Proyecto', 'Coach', 'Dias', 'Horario',
+    'Meta Total', 'Meta B2B', 'Meta B2C', 'Actual B2B', 'Actual B2C', 'Actual Total',
+    'Revenue Meta', 'Revenue Actual', 'Estado', 'Inicio', 'Fin',
+    'Revenue Meta B2B', 'Revenue Meta B2C', 'Revenue Actual B2B', 'Revenue Actual B2C'];
+
 const HEADER = 'app/Views/partials/header.php';
 const INDEX = 'app/Views/cohorts/index.php';
 const MASTER = 'app/Views/cohorts/master.php';
+const DASHBOARD = 'app/Views/dashboard/index.php';
+const CONTROLLER = 'app/Controllers/CohortController.php';
 const NEW_BUTTON = '<a href="/cohorts/create" class="btn btn-primary">Nueva cohorte</a>';
 
-/** Mutants: [file, exact search (once), replacement, what it breaks, expected failing check]. */
+/** Mutants: [file, exact search (once; a list moves a block), replacement, what it breaks, expected failing check]. */
 const MUTANTS = [
     'a' => [HEADER, '<div class="header-right">', '<div class="header-right">' . NEW_BUTTON,
         'repone «Nueva cohorte» en la barra', 'DASH-002'],
@@ -92,7 +106,7 @@ const MUTANTS = [
         'oculta nombre y rol al lector de pantalla en móvil', 'DASH-001 nombre accesible'],
     'j' => [INDEX, '<div class="cohorts-hero__actions">', '<div class="cohorts-hero__actions">' . NEW_BUTTON,
         'devuelve «Nueva cohorte» al banner de Cohortes', 'COH-001'],
-    'k' => [INDEX, "    </div>\n</section>\n\n<!-- ── Filtros", "    </div>\n</div>\n\n<!-- ── Filtros",
+    'k' => [INDEX, "    </div>\n</section>\n\n<!-- ── Summary cards", "    </div>\n</div>\n\n<!-- ── Summary cards",
         'vuelve a cruzar los cierres de Cohortes', 'cierres de etiquetas'],
     'l' => [MASTER, '<div class="cohorts-hero__actions">', '<div class="cohorts-hero__actions"><a href="/cohorts" class="btn">Vista Cohortes</a>',
         'repone «Vista Cohortes» en el banner del Plan Maestro', 'PM-001 banner'],
@@ -107,6 +121,26 @@ const MUTANTS = [
         '«Restablecer» conserva un filtro oculto', 'PM-002 limpia'],
     'q' => ['public/assets/css/app.css', "#main-content {\n    min-width: 0;", "#main-content {\n    min-width: auto;",
         'la matriz vuelve a ensanchar la página', 'PM-001 ancho'],
+    'r' => [INDEX, ['<div class="row g-3 mb-4">', '<!-- ── Filtros ─', '<div id="view-list">'],
+        ['<?php ob_start(); ?><div class="row g-3 mb-4">', '<?php $cards = ob_get_clean(); ?><!-- ── Filtros ─', '<?= $cards ?><div id="view-list">'],
+        'devuelve las tarjetas debajo de los filtros', 'COH-002 orden'],
+    's' => [INDEX, "\$statusCounts    = array_map('count', \$grouped);", "\$statusCounts    = array_fill_keys(array_keys(\$grouped), 1);",
+        'las tarjetas ignoran los filtros activos', 'COH-002 tarjetas'],
+    't' => [MASTER, '<th>Cohort</th>', '<th>Codigo</th>',
+        'la matriz vuelve a decir «Codigo»', 'PM-004 matriz'],
+    'u' => [CONTROLLER, "fputcsv(\$output, [\n            // PM-004: 'Cohort' = cohort_code (first column of the matrix); 'Cohorte' = name.\n            'Cohort',",
+        "fputcsv(\$output, [\n            'Codigo',", 'el CSV vuelve a decir «Codigo»', 'PM-004 CSV'],
+    'v' => [CONTROLLER, "\$headers = [\n            // PM-004: 'Cohort' = cohort_code (first column of the matrix); 'Cohorte' = name.\n            'Cohort', 'Cohorte',",
+        "\$headers = [\n            'Cohort', 'Cohort',", 'el XLSX repite «Cohort» en dos columnas', 'PM-004 XLSX'],
+    'w' => [DASHBOARD, '<div class="dashboard-system-note">', '<h3>Cohortes recientes</h3><div class="dashboard-system-note">',
+        'repone «Cohortes recientes»', 'DASH-010'],
+    'x' => [DASHBOARD, ['<section class="row g-3 mb-4" data-dashboard-alerts>', "<section class=\"row g-3 mb-4\">\n    <div class=\"col-12\">", '<div class="dashboard-system-note">'],
+        ['<?php ob_start(); ?><section class="row g-3 mb-4" data-dashboard-alerts>', "<?php \$block = ob_get_clean(); ?><section class=\"row g-3 mb-4\">\n    <div class=\"col-12\">", '<?= $block ?><div class="dashboard-system-note">'],
+        'devuelve «Alertas recientes» al final', 'DASH-011 orden'],
+    'y' => [DASHBOARD, 'Sin alertas activas.</p>', '</p>',
+        'sin alertas deja el bloque vacío', 'DASH-011 mensaje'],
+    'z' => [DASHBOARD, 'foreach (($riskComments ?? []) as $rc)', 'foreach ([] as $rc)',
+        'el bloque pierde los comentarios de riesgo', 'DASH-011 contenido'],
 ];
 
 if (($argv[1] ?? '') === '--page') {
@@ -140,7 +174,7 @@ function check(bool $condition, string $message): void
 /**
  * Requests pages in parallel child processes.
  *
- * @param array<string, array{0: string, 1: string}> $requests key => [role, path]
+ * @param array<string, array{0: string, 1: string, 2?: int}> $requests key => [role, path, alerts of each kind]
  * @return array<string, string> key => body
  */
 function pages(string $root, array $requests): array
@@ -151,9 +185,10 @@ function pages(string $root, array $requests): array
         while ($requests !== [] && count($running) < PARALLEL) {
             $key = array_key_first($requests);
             [$role, $path] = $requests[$key];
+            $alerts = $requests[$key][2] ?? 0;
             unset($requests[$key]);
             $file = tempnam(sys_get_temp_dir(), 'uih');
-            $spec = base64_encode(json_encode(compact('root', 'role', 'path')));
+            $spec = base64_encode(json_encode(compact('root', 'role', 'path', 'alerts')));
             $process = proc_open([PHP_BINARY, __FILE__, '--page', $spec], [['pipe', 'r'], ['file', $file, 'w'], ['redirect', 1]], $pipes);
             $running[$key] = [$process, $file, "{$role} {$path}"];
         }
@@ -233,6 +268,31 @@ function balanced(string $html): bool
     return $stack === [];
 }
 
+/** The queries match one node each, in this document order. */
+function inOrder(Page $page, array $queries): bool
+{
+    $previous = null;
+    foreach ($queries as $query) {
+        $nodes = $page->all($query);
+        if (count($nodes) !== 1 || ($previous !== null && strcmp($previous, position($nodes[0])) >= 0)) {
+            return false;
+        }
+        $previous = position($nodes[0]);
+    }
+    return true;
+}
+
+/** Sortable document position of a node. */
+function position(DOMNode $node): string
+{
+    $path = '';
+    for (; $node->parentNode !== null; $node = $node->parentNode) {
+        for ($index = 0, $sibling = $node; ($sibling = $sibling->previousSibling) !== null; $index++);
+        $path = sprintf('%05d.', $index) . $path;
+    }
+    return $path;
+}
+
 /** Plan Maestro: listed codes and the "Cohortes filtradas" card. */
 function matrix(Page $page): array
 {
@@ -245,18 +305,25 @@ function matrix(Page $page): array
     ];
 }
 
-function csvCodes(string $body): array
+/** Rows of the CSV export, headers first. */
+function csvRows(string $body): array
 {
-    $lines = array_map(static fn(string $l): array => str_getcsv($l, ',', '"', '\\'), preg_split('/\r?\n/', trim(substr($body, 3))));
-    return array_values(array_intersect(array_keys(fixture()), array_column(array_slice($lines, 1), 0)));
+    return array_map(static fn(string $l): array => str_getcsv($l, ',', '"', '\\'), preg_split('/\r?\n/', trim(substr($body, 3))));
 }
 
-function xlsxCodes(string $body): array
+/** Rows of the XLSX export, headers first. */
+function xlsxRows(string $body): array
 {
     $file = tempnam(sys_get_temp_dir(), 'uihx');
     file_put_contents($file, $body);
     $rows = (new \PhpOffice\PhpSpreadsheet\Reader\Xlsx())->load($file)->getActiveSheet()->toArray(null, false, false);
     unlink($file);
+    return $rows;
+}
+
+/** Fixture codes in the first column of an export. */
+function exportCodes(array $rows): array
+{
     return array_values(array_intersect(array_keys(fixture()), array_column(array_slice($rows, 1), 0)));
 }
 
@@ -271,7 +338,9 @@ function runChecks(string $root, array $views, array $filterSets): void
     }
     foreach ($filterSets as $name => $filters) {
         $requests["filter {$name}"] = ['finance', '/cohorts/master?' . http_build_query($filters)];
+        $requests["list {$name}"] = ['admin', '/cohorts?' . http_build_query($filters)];
     }
+    $requests['dashboard with alerts'] = ['admin', '/', 2];
     $requests['header search'] = ['admissions_b2c', '/cohorts?search=Laura'];
     $html = pages($root, $requests);
     $page = array_map(static fn(string $body): Page => new Page($body), $html);
@@ -329,6 +398,22 @@ function runChecks(string $root, array $views, array $filterSets): void
     check($p->exact('//main', ROLES['admin']) === 0, 'DASH-001 rol en el banner');
     check(count($p->all("//main//a[@href='/cohorts/create' and " . cls('dashboard-action') . ']')) === 1, 'DASH-002 Acciones rápidas conserva «Nueva cohorte»');
 
+    // DASH-010 / DASH-011, without and with alerts (2 stages at risk + 2 risk comments).
+    foreach (['admin /' => 0, 'dashboard with alerts' => 4] as $key => $count) {
+        $p = $page[$key];
+        $block = '//main//section[@data-dashboard-alerts]';
+        check($p->exact('//main', 'Cohortes recientes') === 0, "DASH-010 ({$key}): «Cohortes recientes» no debe aparecer");
+        check(inOrder($p, ["//main//section[@aria-label='Indicadores principales']", $block, '//main//*[' . cls('dashboard-actions') . ']']),
+            "DASH-011 orden ({$key}): KPI, alertas, acciones rápidas");
+        check($p->exact($block, 'Alertas recientes') === 1 && count($p->all("{$block}//a[@href='/alerts']")) === 1, "DASH-011 encabezado ({$key})");
+        check(count($p->all("{$block}//a[" . cls('dashboard-alert-item') . ']')) === $count, "DASH-011 contenido ({$key}): deben verse {$count} alertas");
+        check($p->texts("{$block}//*[@data-dashboard-alerts-empty]") === ($count === 0 ? ['Sin alertas activas.'] : []), "DASH-011 mensaje sin alertas ({$key})");
+        check(balanced($html[$key]), "cierres de etiquetas en Dashboard ({$key})");
+    }
+    foreach ([DASHBOARD, 'app/Services/DashboardService.php', 'app/Controllers/DashboardController.php'] as $file) {
+        check(!str_contains((string) file_get_contents("{$root}/{$file}"), 'recentCohorts'), "DASH-010: queda código sin uso en {$file}");
+    }
+
     // ─── 3. Cohortes ─────────────────────────────────────────────────────
     foreach (SEARCH_ROLES as $role) {
         $p = $page["{$role} /cohorts"];
@@ -337,6 +422,27 @@ function runChecks(string $root, array $views, array $filterSets): void
         check(count($p->all("//*[@id='cohort-filters']//form//a[@href='/cohorts/create' and " . cls('ms-lg-auto') . ']')) === $want, "COH-001 ({$role}): en el bloque de filtros, a la derecha");
         check($p->texts("//*[@id='cohort-filters']//form//*[" . cls('btn') . ']') === array_merge(['Aplicar filtros', 'Restablecer'], $want ? ['Nueva cohorte'] : []), "COH-001 ({$role}): orden de los botones");
         check(balanced($html["{$role} /cohorts"]), "cierres de etiquetas en Cohortes ({$role})");
+    }
+    // COH-002: same order with and without filters, and the cards count the listed rows.
+    $statusOf = ['DONE_ALL' => 'completed', 'DONE_OLD' => 'completed', 'RUNNING' => 'in_progress', 'SOON_ALL' => 'not_started', 'LATER' => 'not_started', 'NO_DATES' => 'no_dates'];
+    foreach (['admin /cohorts' => null] + array_combine(array_map(static fn(string $n): string => "list {$n}", array_keys($filterSets)), array_keys($filterSets)) as $key => $name) {
+        $p = $page[$key];
+        check(inOrder($p, ['//main//section[' . cls('cohorts-hero') . ']', "//main//*[@data-status-card='total']", "//*[@id='cohort-filters']", "//*[@id='view-list']", "//*[@id='view-gantt']"]),
+            "COH-002 orden ({$key}): banner, tarjetas, filtros, lista, timeline");
+        $codes = $name === null ? array_keys(fixture()) : matrix($page["filter {$name}"])['codes'];
+        // The list links each cohort by id; ids follow the fixture order.
+        $ids = array_map(static fn(DOMElement $a): int => (int) preg_replace('#^/cohorts/(\d+)(\?.*)?$#', '$1', $a->getAttribute('href')), $p->all("//*[@id='view-list']//table//a[@title='Ver detalles']"));
+        sort($ids);
+        $listed = array_map(static fn(int $id): string => array_keys(fixture())[$id - 1], $ids);
+        $want = ['total' => count($codes)] + array_fill_keys(['not_started', 'in_progress', 'completed', 'cancelled', 'no_dates'], 0);
+        foreach ($codes as $code) {
+            $want[$statusOf[$code]]++;
+        }
+        $cards = [];
+        foreach ($p->all('//main//*[@data-status-card]') as $card) {
+            $cards[$card->getAttribute('data-status-card')] = (int) $card->textContent;
+        }
+        check($cards === $want && $listed === $codes, "COH-002 tarjetas = filtros activos ({$key}): " . json_encode([$cards, $listed]));
     }
     check($page['admin /cohorts/create']->texts("//main//h2[" . cls('form-page-hero__title') . ']') === ['Nueva cohorte'], 'COH-001: abre el formulario de creación');
 
@@ -347,6 +453,8 @@ function runChecks(string $root, array $views, array $filterSets): void
         check($p->all("//main//a[@href='/cohorts/create']") === [], "PM-001 banner ({$role}): sin «Nueva cohorte»");
         check($p->texts("//*[@id='master-filters']//form//*[@role='group' and @aria-label='Exportar']/a") === ['CSV', 'XLSX'], "PM-001 ({$role}): CSV y XLSX en el bloque de filtros");
         check(balanced($html["{$role} /cohorts/master"]), "cierres de etiquetas en Plan Maestro ({$role})");
+        $columns = $p->texts('//main//table/thead//th');
+        check($columns[0] === 'Cohort' && count(array_unique($columns)) === count($columns), "PM-004 matriz ({$role}): primera columna «Cohort»");
     }
 
     // ─── 5. Exports and reset, following the links shown on screen ───────
@@ -373,8 +481,13 @@ function runChecks(string $root, array $views, array $filterSets): void
     $answers = pages($root, $follow);
     foreach ($filterSets as $name => $filters) {
         $codes = matrix($page["filter {$name}"])['codes'];
-        check(csvCodes($answers["csv {$name}"]) === $codes, "PM-001 CSV respeta los filtros ({$name})");
-        check(xlsxCodes($answers["xlsx {$name}"]) === $codes, "PM-001 XLSX respeta los filtros ({$name})");
+        $csv = csvRows($answers["csv {$name}"]);
+        $xlsx = xlsxRows($answers["xlsx {$name}"]);
+        check(exportCodes($csv) === $codes, "PM-001 CSV respeta los filtros ({$name})");
+        check(exportCodes($xlsx) === $codes, "PM-001 XLSX respeta los filtros ({$name})");
+        check($csv[0] === EXPORT_HEADERS, 'PM-004 CSV encabezados: ' . json_encode($csv[0]));
+        check($xlsx[0] === EXPORT_HEADERS, 'PM-004 XLSX encabezados: ' . json_encode($xlsx[0]));
+        check($csv[1][1] === 'Cohorte ' . strtolower($csv[1][0]), 'PM-004: «Cohort» es el código y «Cohorte» el nombre');
 
         $p = new Page($answers["reset {$name}"]);
         $values = array_filter(array_merge(
@@ -426,7 +539,7 @@ try {
     foreach (MUTANTS as $name => [$file, $search, $replace, $description, $expected]) {
         $original = (string) file_get_contents("{$copy}/{$file}");
         $patched = str_replace($search, $replace, str_replace("\r\n", "\n", $original), $count);
-        check($count === 1, "mutant {$name} not applied ({$count} matches)");
+        check($count === count((array) $search), "mutant {$name} not applied ({$count} matches)");
         file_put_contents("{$copy}/{$file}", $patched);
         $failure = null;
         try {
@@ -444,7 +557,7 @@ try {
 }
 
 echo implode("\n", $report), "\n";
-echo 'PASS: DASH-001/002, COH-001, PM-001/002 — top bar in ' . array_sum(array_map('count', VIEWS)) . ' role/view pairs (search with integrated button, no compact mode, role once), "Nueva cohorte" only in Cohortes filters and quick actions, CSV/XLSX = matrix for ' . count(FILTERS) . ' filter sets, Restablecer clears everything, ' . count(MUTANTS) . " mutants killed (synthetic SQLite).\n";
+echo 'PASS: DASH-001/002/010/011, COH-001/002, PM-001/002/004 — top bar in ' . array_sum(array_map('count', VIEWS)) . ' role/view pairs (search with integrated button, no compact mode, role once), "Nueva cohorte" only in Cohortes filters and quick actions, CSV/XLSX = matrix for ' . count(FILTERS) . ' filter sets, Restablecer clears everything, Cohortes cards before filters, "Cohort" column, Dashboard alerts under the KPIs, ' . count(MUTANTS) . " mutants killed (synthetic SQLite).\n";
 
 // ═════════════════════════════════════════════════════════════════════════
 //  Child process: one request against a fresh in-memory database.
@@ -512,6 +625,10 @@ function boot(): void
 function runPage(array $spec): void
 {
     $GLOBALS['uiPdo']->prepare("INSERT INTO users (id, username, email, full_name, role) VALUES (1, 'probe', 'probe@example.test', 'Ñandú Peña', ?)")->execute([$spec['role']]);
+    for ($i = 1; $i <= $spec['alerts']; $i++) {
+        $GLOBALS['uiPdo']->exec("INSERT INTO cohort_comments (cohort_id, user_id, category, body, created_at) VALUES ({$i}, 1, 'risk', 'Riesgo de prueba {$i}: faltan inscritos para abrir', '2026-10-0{$i} 10:00:00')");
+        $GLOBALS['uiPdo']->exec("INSERT INTO marketing_stages (cohort_id, stage_name, status, updated_at) VALUES ({$i}, 'ads', 'at_risk', '2026-10-0{$i} 10:00:00')");
+    }
     // Synthetic authenticated session; authentication itself is outside this test.
     $_SESSION = [
         'user' => ['id' => 1, 'username' => 'probe', 'full_name' => 'Ñandú Peña', 'email' => 'probe@example.test', 'role' => $spec['role']],

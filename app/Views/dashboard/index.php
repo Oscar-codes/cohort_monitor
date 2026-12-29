@@ -197,6 +197,49 @@
     </div>
 </section>
 
+<section class="row g-3 mb-4" data-dashboard-alerts>
+    <div class="col-12">
+        <div class="kodigo-card h-100" data-elevation="1">
+            <div class="kodigo-card__header">
+                <div>
+                    <h3 class="kodigo-card__title"><i class="bi bi-exclamation-triangle text-danger"></i> Alertas recientes</h3>
+                    <p class="kodigo-card__subtitle">Riesgos de marketing y comentarios marcados.</p>
+                </div>
+                <a href="/alerts" class="btn btn-sm btn-outline-danger">Ver todas</a>
+            </div>
+            <div class="kodigo-card__body">
+                <?php $hasAlerts = !empty($riskComments) || !empty($atRiskStages); ?>
+                <?php if ($hasAlerts): ?>
+                <div class="dashboard-alert-list">
+                <?php foreach (($atRiskStages ?? []) as $s): ?>
+                <a href="/cohorts/<?= (int) $s['cohort_id'] ?>/marketing" class="dashboard-alert-item">
+                    <span class="dashboard-alert-dot is-warning"></span>
+                    <span>
+                        <strong><?= htmlspecialchars($s['cohort_code']) ?></strong>
+                        <small>Mkt: <?= htmlspecialchars(MarketingService::STAGE_LABELS[$s['stage_name']] ?? $s['stage_name']) ?> en riesgo</small>
+                    </span>
+                    <time><?= date('d/m', strtotime($s['updated_at'])) ?></time>
+                </a>
+                <?php endforeach; ?>
+                <?php foreach (($riskComments ?? []) as $rc): ?>
+                <a href="/cohorts/<?= (int) $rc['cohort_id'] ?>" class="dashboard-alert-item">
+                    <span class="dashboard-alert-dot is-danger"></span>
+                    <span>
+                        <strong><?= htmlspecialchars($rc['cohort_code']) ?></strong>
+                        <small><?= htmlspecialchars($rc['body']) ?></small>
+                    </span>
+                    <time><?= date('d/m', strtotime($rc['created_at'])) ?></time>
+                </a>
+                <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <p class="text-muted mb-0" data-dashboard-alerts-empty><i class="bi bi-shield-check text-success me-1" aria-hidden="true"></i>Sin alertas activas.</p>
+            <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section class="row g-3 mb-4">
     <div class="col-12">
         <div class="kodigo-card h-100" data-elevation="1">
@@ -402,112 +445,6 @@
                 <div class="kodigo-empty py-4">
                     <i class="bi bi-calendar-check text-success kodigo-empty__icon" aria-hidden="true"></i>
                     <p class="kodigo-empty__text mb-0">No hay inicios programados en los proximos 30 dias.</p>
-                </div>
-            <?php endif; ?>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="row g-3 mb-4">
-    <div class="col-xl-6">
-        <div class="kodigo-card h-100" data-elevation="1">
-            <div class="kodigo-card__header">
-                <div>
-                    <h3 class="kodigo-card__title"><i class="bi bi-exclamation-triangle text-danger"></i> Alertas recientes</h3>
-                    <p class="kodigo-card__subtitle">Riesgos de marketing y comentarios marcados.</p>
-                </div>
-                <a href="/alerts" class="btn btn-sm btn-outline-danger">Ver todas</a>
-            </div>
-            <div class="kodigo-card__body">
-                <?php $hasAlerts = !empty($riskComments) || !empty($atRiskStages); ?>
-                <?php if ($hasAlerts): ?>
-                <div class="dashboard-alert-list">
-                <?php foreach (($atRiskStages ?? []) as $s): ?>
-                <a href="/cohorts/<?= (int) $s['cohort_id'] ?>/marketing" class="dashboard-alert-item">
-                    <span class="dashboard-alert-dot is-warning"></span>
-                    <span>
-                        <strong><?= htmlspecialchars($s['cohort_code']) ?></strong>
-                        <small>Mkt: <?= htmlspecialchars(MarketingService::STAGE_LABELS[$s['stage_name']] ?? $s['stage_name']) ?> en riesgo</small>
-                    </span>
-                    <time><?= date('d/m', strtotime($s['updated_at'])) ?></time>
-                </a>
-                <?php endforeach; ?>
-                <?php foreach (($riskComments ?? []) as $rc): ?>
-                <a href="/cohorts/<?= (int) $rc['cohort_id'] ?>" class="dashboard-alert-item">
-                    <span class="dashboard-alert-dot is-danger"></span>
-                    <span>
-                        <strong><?= htmlspecialchars($rc['cohort_code']) ?></strong>
-                        <small><?= htmlspecialchars($rc['body']) ?></small>
-                    </span>
-                    <time><?= date('d/m', strtotime($rc['created_at'])) ?></time>
-                </a>
-                <?php endforeach; ?>
-                </div>
-            <?php else: ?>
-                <div class="kodigo-empty py-4">
-                    <i class="bi bi-shield-check text-success kodigo-empty__icon" aria-hidden="true"></i>
-                    <p class="kodigo-empty__text mb-0">Sin alertas activas.</p>
-                </div>
-            <?php endif; ?>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-xl-6">
-        <div class="kodigo-card h-100" data-elevation="1">
-            <div class="kodigo-card__header">
-                <div>
-                    <h3 class="kodigo-card__title"><i class="bi bi-clock-history text-primary"></i> Cohortes recientes</h3>
-                    <p class="kodigo-card__subtitle">Ultimos registros y avance de admisiones.</p>
-                </div>
-                <a href="/cohorts" class="btn btn-sm btn-outline-primary">Ver todas</a>
-            </div>
-            <div class="kodigo-card__body">
-                <?php if (!empty($recentCohorts)): ?>
-            <div class="table-responsive dashboard-table-wrap">
-                <table class="table table-hover align-middle mb-0 dashboard-table">
-                    <thead>
-                        <tr>
-                            <th>Codigo</th>
-                            <th class="d-none d-md-table-cell">Tipo</th>
-                            <th class="text-center">Inscritos</th>
-                            <th class="text-center">Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($recentCohorts as $c): ?>
-                        <?php
-                            $target = (int) ($c['total_admission_target'] ?? 0);
-                            $actual = (int) ($c['b2b_admissions'] ?? 0) + (int) ($c['b2c_admissions'] ?? 0);
-                            $cPct   = $target > 0 ? min(100, round(($actual / $target) * 100)) : 0;
-                            $sStatus = (string) ($c['effective_status'] ?? CohortStatus::forRow($c));
-                            [$sLabel, $sColor] = $statusLabels[$sStatus] ?? [CohortStatus::label($sStatus), 'secondary', '#64748b'];
-                        ?>
-                        <tr>
-                            <td>
-                                <a href="/cohorts/<?= (int) $c['id'] ?>" class="text-decoration-none fw-semibold"><?= htmlspecialchars($c['cohort_code']) ?></a>
-                                <div class="text-muted text-truncate dashboard-recent-name"><?= htmlspecialchars($c['name']) ?></div>
-                            </td>
-                            <td class="d-none d-md-table-cell">
-                                <span class="small"><?= htmlspecialchars($c['bootcamp_type'] ?? 'Sin tipo') ?></span>
-                            </td>
-                            <td class="text-center">
-                                <div class="small fw-medium"><?= $actual ?>/<?= $target ?></div>
-                                <div class="dashboard-mini-progress mx-auto mt-1"><span data-style-width="<?= $cPct ?>%"></span></div>
-                            </td>
-                            <td class="text-center">
-                                <span class="kodigo-pill" data-tone="<?= htmlspecialchars(CohortStatus::tone($sStatus)) ?>"><?= htmlspecialchars($sLabel) ?></span>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-            <?php else: ?>
-                <div class="kodigo-empty py-4">
-                    <i class="bi bi-inbox text-muted kodigo-empty__icon" aria-hidden="true"></i>
-                    <p class="kodigo-empty__text mb-0">No hay cohortes registradas.</p>
                 </div>
             <?php endif; ?>
             </div>

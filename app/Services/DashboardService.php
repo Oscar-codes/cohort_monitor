@@ -90,9 +90,6 @@ class DashboardService
         $closedYear      = $year;
         $closedThisYear  = $this->cohortRepo->getTotals(['closed_year' => $closedYear])['cohorts'];
 
-        // Recent 5 cohorts
-        $recentCohorts = $this->cohortRepo->findFirst(5);
-
         // Cohorts by bootcamp type — aggregated in SQL
         $typeRows = $this->cohortRepo->countByBootcampType();
         $byType = [];
@@ -137,7 +134,6 @@ class DashboardService
             'upcomingUntil'     => CohortStatus::todayPlus(self::UPCOMING_DAYS),
             'closedYear'        => $closedYear,
             'closedThisYear'    => $closedThisYear,
-            'recentCohorts'     => $recentCohorts,
             'byType'            => $byType,
             'statusBreakdown'   => $statusBreakdown,
             'cutoffDate'        => CohortStatus::today(),

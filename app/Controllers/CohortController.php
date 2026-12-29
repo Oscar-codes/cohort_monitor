@@ -431,7 +431,8 @@ class CohortController extends Controller
         fwrite($output, "\xEF\xBB\xBF");
 
         fputcsv($output, [
-            'Codigo', 'Cohorte', 'Bootcamp name', 'Proyecto', 'Coach', 'Dias', 'Horario',
+            // PM-004: 'Cohort' = cohort_code (first column of the matrix); 'Cohorte' = name.
+            'Cohort', 'Cohorte', 'Bootcamp name', 'Proyecto', 'Coach', 'Dias', 'Horario',
             'Meta Total', 'Meta B2B', 'Meta B2C', 'Actual B2B', 'Actual B2C', 'Actual Total',
             'Revenue Meta', 'Revenue Actual', 'Estado', 'Inicio', 'Fin',
             // EDIT-004: appended at the end (S-V) so the existing columns keep their position.
@@ -494,7 +495,8 @@ class CohortController extends Controller
         $sheet->setTitle('Plan Maestro');
 
         $headers = [
-            'Codigo', 'Cohorte', 'Bootcamp name', 'Proyecto', 'Coach', 'Dias', 'Horario',
+            // PM-004: 'Cohort' = cohort_code (first column of the matrix); 'Cohorte' = name.
+            'Cohort', 'Cohorte', 'Bootcamp name', 'Proyecto', 'Coach', 'Dias', 'Horario',
             'Meta Total', 'Meta B2B', 'Meta B2C', 'Actual B2B', 'Actual B2C', 'Actual Total',
             'Revenue Meta', 'Revenue Actual', 'Estado', 'Inicio', 'Fin',
             // EDIT-004: appended at the end (S-V) so the existing columns keep their position.

@@ -207,7 +207,7 @@ if (!function_exists('masterStatusTone')) {
     <div class="kodigo-card__header">
         <div>
             <h3 class="kodigo-card__title"><i class="bi bi-table text-primary"></i> Matriz Cohort Plan</h3>
-            <p class="kodigo-card__subtitle">Incluye codigo, admisiones, revenue, dias de clase, horario, coach y progreso.</p>
+            <p class="kodigo-card__subtitle">Incluye cohort, admisiones, revenue, dias de clase, horario, coach y progreso.</p>
         </div>
     </div>
     <div class="kodigo-card__body">
@@ -222,7 +222,7 @@ if (!function_exists('masterStatusTone')) {
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Codigo</th>
+                        <th>Cohort</th>
                         <th>Bootcamp name</th>
                         <th>Proyecto</th>
                         <th>Coach</th>

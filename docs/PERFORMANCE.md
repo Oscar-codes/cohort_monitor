@@ -8,6 +8,8 @@ Antes, `DashboardService` cargaba todas las cohortes, comentarios de riesgo y et
 
 `CohortRepository::findFirst()` conserva el orden previo por fecha de inicio, nulos al final e ID ascendente. No cambia el significado de «recientes» a fecha de creación. Las alertas mantienen fecha descendente y añaden ID descendente como desempate estable; antes el orden entre fechas iguales no estaba definido.
 
+Desde DASH-010 (2026-12-29) el Dashboard ya no muestra «Cohortes recientes» y `DashboardService` no ejecuta esa consulta; `findFirst()` se conserva porque lo usa `tests/dashboard_queries.php`.
+
 Los métodos de alertas conservan la opción sin límite para sus consumidores existentes. Los límites explícitos se acotan entre 1 y 100. El listado completo de alertas no se trunca por este cambio.
 
 ## Medición reproducible
