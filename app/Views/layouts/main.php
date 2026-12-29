@@ -15,7 +15,6 @@
     <link href="/assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link href="/assets/css/app.css" rel="stylesheet">
-    <script src="/assets/js/density-init.js"></script>
     <?php foreach (($styles ?? []) as $href): ?>
         <link href="<?= htmlspecialchars($href) ?>" rel="stylesheet">
     <?php endforeach; ?>

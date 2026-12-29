@@ -1,13 +1,6 @@
 <!-- Top Header Bar -->
 <?php use App\Core\Auth; ?>
 <?php
-    $roleBadges = [
-        'admin'           => ['danger', 'bi-shield-check'],
-        'admissions_b2b'  => ['info', 'bi-building'],
-        'admissions_b2c'  => ['primary', 'bi-person-check'],
-        'finance'         => ['success', 'bi-cash-stack'],
-        'marketing'       => ['warning', 'bi-megaphone'],
-    ];
     $roleLabels = [
         'admin'           => 'Admin',
         'admissions_b2b'  => 'Admisiones B2B',
@@ -15,9 +8,7 @@
         'finance'         => 'Finanzas',
         'marketing'       => 'Marketing',
     ];
-    $role  = Auth::role();
-    $badge = $roleBadges[$role][0] ?? 'secondary';
-    $icon  = $roleBadges[$role][1] ?? 'bi-person';
+    $role = Auth::role();
     $label = $roleLabels[$role] ?? ucfirst($role ?? 'Usuario');
     $headerSearch = (string) ($_GET['search'] ?? '');
 ?>
@@ -51,46 +42,36 @@
 
         <?php if (Auth::canAccess('cohorts')): ?>
         <form action="/cohorts" method="GET" class="header-search d-none d-xl-flex" role="search">
-            <i class="bi bi-search"></i>
             <input type="search" name="search" value="<?= htmlspecialchars($headerSearch) ?>"
                    placeholder="Buscar cohorte, coach, proyecto..." aria-label="Buscar cohortes">
-            <button type="submit" class="btn btn-sm btn-primary">Buscar</button>
+            <button type="submit" class="btn btn-sm btn-primary header-search__btn">
+                <i class="bi bi-search me-1" aria-hidden="true"></i>Buscar
+            </button>
         </form>
         <?php endif; ?>
 
         <div class="header-right">
-            <?php if (Auth::canCreateCohort()): ?>
-                <a href="/cohorts/create" class="btn btn-sm btn-primary d-none d-lg-inline-flex align-items-center gap-1">
-                    <i class="bi bi-plus-lg"></i>
-                    Nueva cohorte
-                </a>
-            <?php endif; ?>
-
             <?php if (Auth::canAccess('alerts')): ?>
             <a href="/alerts" class="header-icon-btn" aria-label="Ver alertas" data-bs-toggle="tooltip" title="Alertas">
                 <i class="bi bi-bell"></i>
             </a>
             <?php endif; ?>
 
-            <button type="button" class="header-icon-btn d-xl-none" data-bs-toggle="collapse" data-bs-target="#headerMobileSearch" aria-controls="headerMobileSearch" aria-expanded="false" aria-label="Abrir busqueda">
-                <i class="bi bi-search"></i>
+            <?php if (Auth::canAccess('cohorts')): ?>
+            <button type="button" class="header-icon-btn d-xl-none" data-bs-toggle="collapse" data-bs-target="#headerMobileSearch" aria-controls="headerMobileSearch" aria-expanded="false" aria-label="Abrir búsqueda">
+                <i class="bi bi-search" aria-hidden="true"></i>
             </button>
-
-            <button type="button" class="header-icon-btn" id="densityToggle" aria-label="Activar modo compacto" aria-pressed="false" data-bs-toggle="tooltip" title="Modo compacto">
-                <i class="bi bi-arrows-collapse"></i>
-            </button>
-
-            <span class="badge bg-<?= $badge ?>-subtle text-<?= $badge ?> d-none d-md-inline-flex align-items-center gap-1">
-                <i class="bi <?= $icon ?>"></i>
-                <?= e($label) ?>
-            </span>
+            <?php endif; ?>
 
             <div class="dropdown">
                 <button class="btn btn-light btn-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                     <div class="user-avatar">
                         <i class="bi bi-person-fill"></i>
                     </div>
-                    <span class="user-name d-none d-sm-inline"><?= e(Auth::user()['full_name'] ?? 'Usuario') ?></span>
+                    <span class="user-meta">
+                        <span class="user-name"><?= e(Auth::user()['full_name'] ?? 'Usuario') ?></span>
+                        <span class="user-role" data-user-role><?= e($label) ?></span>
+                    </span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
                     <li class="dropdown-header">
@@ -130,10 +111,11 @@
     <?php if (Auth::canAccess('cohorts')): ?>
     <div class="collapse header-mobile-search d-xl-none" id="headerMobileSearch">
         <form action="/cohorts" method="GET" class="header-search header-search--mobile" role="search">
-            <i class="bi bi-search"></i>
             <input type="search" name="search" value="<?= htmlspecialchars($headerSearch) ?>"
                    placeholder="Buscar cohorte, coach, proyecto..." aria-label="Buscar cohortes">
-            <button type="submit" class="btn btn-sm btn-primary">Buscar</button>
+            <button type="submit" class="btn btn-sm btn-primary header-search__btn">
+                <i class="bi bi-search me-1" aria-hidden="true"></i>Buscar
+            </button>
         </form>
     </div>
     <?php endif; ?>

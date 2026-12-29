@@ -16,16 +16,6 @@
         $statusLabels[$statusKey] = [$statusLabel, ...$statusColors[$statusKey]];
     }
 
-    $roleLabels = [
-        'admin'          => ['Admin', 'danger', 'bi-shield-check'],
-        'admissions_b2b' => ['Admisiones B2B', 'info', 'bi-building'],
-        'admissions_b2c' => ['Admisiones B2C', 'primary', 'bi-person-check'],
-        'finance'        => ['Finanzas', 'success', 'bi-cash-stack'],
-        'marketing'      => ['Marketing', 'warning', 'bi-megaphone'],
-    ];
-
-    [$roleLabel, $roleColor, $roleIcon] = $roleLabels[Auth::role()] ?? [ucfirst(Auth::role() ?? 'Usuario'), 'secondary', 'bi-person'];
-
     $totalCohorts       = (int) ($totalCohorts ?? 0);
     $activeCohorts      = (int) ($activeCohorts ?? 0);
     $completedCohorts   = (int) ($completedCohorts ?? 0);
@@ -131,10 +121,6 @@
             </p>
         </div>
         <div class="dashboard-hero__meta">
-            <span class="dashboard-role-pill text-<?= $roleColor ?>">
-                <i class="bi <?= $roleIcon ?>"></i>
-                <?= e($roleLabel) ?>
-            </span>
             <span class="dashboard-health-pill <?= $totalAlerts > 0 ? 'is-warning' : 'is-ok' ?>">
                 <i class="bi <?= $totalAlerts > 0 ? 'bi-exclamation-triangle' : 'bi-shield-check' ?>"></i>
                 <?= $totalAlerts > 0 ? $totalAlerts . ' alertas activas' : 'Sin alertas activas' ?>

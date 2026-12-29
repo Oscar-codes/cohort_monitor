@@ -7,6 +7,8 @@ $filters = isset($filters) && is_array($filters) ? $filters : [];
 $activeFilters = isset($activeFilters) && is_array($activeFilters) ? $activeFilters : [];
 $bootcampTypes = isset($bootcampTypes) && is_array($bootcampTypes) ? $bootcampTypes : [];
 $projectNames = isset($projectNames) && is_array($projectNames) ? $projectNames : [];
+// Applied filters, carried by Ver finanzas, CSV and XLSX.
+$querySuffix = !empty($activeFilters) ? ('?' . http_build_query($activeFilters)) : '';
 
 $totalRows = (int) ($totalRows ?? 0);
 $totalAdmissionsTarget = max(0, (int) ($totalAdmissionsTarget ?? 0));
@@ -58,29 +60,9 @@ if (!function_exists('masterStatusTone')) {
         <p class="cohorts-hero__copy">Tablero unificado para monitorear admisiones, finanzas, calendario y responsables por cohorte.</p>
     </div>
     <div class="cohorts-hero__actions">
-        <?php $querySuffix = !empty($activeFilters) ? ('?' . http_build_query($activeFilters)) : ''; ?>
-        <a href="/cohorts/master/export/csv<?= htmlspecialchars($querySuffix) ?>" class="btn btn-outline-secondary">
-            <i class="bi bi-filetype-csv me-1"></i> CSV
-        </a>
-        <a href="/cohorts/master/export/xlsx<?= htmlspecialchars($querySuffix) ?>" class="btn btn-outline-secondary">
-            <i class="bi bi-file-earmark-spreadsheet me-1"></i> XLSX
-        </a>
         <a href="/cohorts/finance<?= htmlspecialchars($querySuffix) ?>" class="btn btn-light">
             <i class="bi bi-cash-coin me-1"></i> Ver finanzas
         </a>
-        <a href="/cohorts" class="btn btn-outline-secondary">
-            <i class="bi bi-list-ul me-1"></i> Vista Cohortes
-        </a>
-        <?php if (!empty($activeFilters)): ?>
-            <a href="/cohorts/master" class="btn btn-outline-secondary">
-                <i class="bi bi-x-circle me-1"></i> Limpiar filtros
-            </a>
-        <?php endif; ?>
-        <?php if ($canCreate ?? false): ?>
-            <a href="/cohorts/create" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i> Nueva cohorte
-            </a>
-        <?php endif; ?>
     </div>
 </section>
 
@@ -201,10 +183,19 @@ if (!function_exists('masterStatusTone')) {
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="col-12">
+        <div class="col-12 d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-search me-1"></i> Aplicar filtros
             </button>
+            <a href="/cohorts/master" class="btn btn-outline-secondary">Restablecer</a>
+            <div class="d-flex flex-wrap flex-grow-1 flex-lg-grow-0 gap-2 ms-lg-auto" role="group" aria-label="Exportar">
+                <a href="/cohorts/master/export/csv<?= htmlspecialchars($querySuffix) ?>" class="btn btn-outline-secondary">
+                    <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i> CSV
+                </a>
+                <a href="/cohorts/master/export/xlsx<?= htmlspecialchars($querySuffix) ?>" class="btn btn-outline-secondary">
+                    <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i> XLSX
+                </a>
+            </div>
         </div>
     </form>
     <?php $emptyFiltersText = 'Sin filtros: todas las cohortes'; ?>

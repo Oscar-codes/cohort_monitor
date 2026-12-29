@@ -13,7 +13,6 @@ const App = (() => {
         sidebarCollapseBtn = document.getElementById('sidebarCollapseBtn');
 
         initSidebar();
-        initDensityMode();
         initHeaderSearch();
         initTooltips();
         initDynamicStyles();
@@ -76,49 +75,6 @@ const App = (() => {
                         bsOffcanvas.hide();
                     }
                 });
-            });
-        }
-    }
-
-    function initDensityMode() {
-        const toggle = document.getElementById('densityToggle');
-        const root = document.documentElement;
-        const storageKey = 'app-density';
-        const announcer = document.getElementById('app-announcer');
-
-        const applyDensity = (mode) => {
-            const isCompact = mode === 'compact';
-            root.classList.toggle('app-density-compact', isCompact);
-
-            if (toggle) {
-                toggle.setAttribute('aria-pressed', String(isCompact));
-                toggle.setAttribute('aria-label', isCompact ? 'Desactivar modo compacto' : 'Activar modo compacto');
-                toggle.setAttribute('title', isCompact ? 'Modo comodo' : 'Modo compacto');
-
-                const icon = toggle.querySelector('i');
-                if (icon) {
-                    icon.className = isCompact ? 'bi bi-arrows-expand' : 'bi bi-arrows-collapse';
-                }
-            }
-        };
-
-        const savedMode = localStorage.getItem(storageKey) === 'compact' ? 'compact' : 'comfortable';
-        applyDensity(savedMode);
-
-        if (toggle) {
-            toggle.addEventListener('click', () => {
-                const nextMode = root.classList.contains('app-density-compact') ? 'comfortable' : 'compact';
-                localStorage.setItem(storageKey, nextMode);
-                applyDensity(nextMode);
-                if (announcer) {
-                    announcer.textContent = nextMode === 'compact' ? 'Modo compacto activado' : 'Modo comodo activado';
-                }
-
-                const tooltip = bootstrap.Tooltip.getInstance(toggle);
-                if (tooltip) {
-                    tooltip.dispose();
-                    new bootstrap.Tooltip(toggle, { trigger: 'hover', container: 'body' });
-                }
             });
         }
     }

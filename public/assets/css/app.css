@@ -406,6 +406,11 @@ body.sidebar-collapsed .nav-alert-dot {
     display: none;
 }
 
+/* Wide tables scroll inside .table-responsive instead of widening the page and the top bar. */
+#main-content {
+    min-width: 0;
+}
+
 /* ─── Header ──────────────────────────────────────────────── */
 .header {
     height: var(--header-height);
@@ -428,8 +433,26 @@ body.sidebar-collapsed .nav-alert-dot {
     min-width: 0;
 }
 
+.header-title {
+    min-width: 0;
+}
+
 .header-title h1 {
     line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.header-title .breadcrumb {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.header-title .breadcrumb-item.active {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .header-right {
@@ -439,19 +462,25 @@ body.sidebar-collapsed .nav-alert-dot {
     flex-shrink: 0;
 }
 
+/* DASH-001: field with the submit button inside; it shrinks before the title does. */
 .header-search {
     align-items: center;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 999px;
-    gap: 0.55rem;
-    max-width: 480px;
-    min-width: 360px;
-    padding: 0.3rem 0.35rem 0.3rem 0.8rem;
+    flex: 0 10 420px;
+    gap: 0.5rem;
+    min-width: 280px;
+    padding: 0.2rem 0.2rem 0.2rem 1rem;
 }
 
-.header-search i {
-    color: #64748b;
+.header-search:focus-within {
+    border-color: var(--app-primary);
+    box-shadow: var(--app-focus-ring);
+}
+
+.header-search .header-search__btn {
+    border-radius: 999px;
     flex-shrink: 0;
 }
 
@@ -465,6 +494,11 @@ body.sidebar-collapsed .nav-alert-dot {
     outline: none;
 }
 
+/* The whole field shows the focus (:focus-within above). */
+.header-search input:focus-visible {
+    box-shadow: none;
+}
+
 .header-search input::placeholder {
     color: #94a3b8;
 }
@@ -476,7 +510,6 @@ body.sidebar-collapsed .nav-alert-dot {
 
 .header-search--mobile {
     display: flex;
-    max-width: none;
     min-width: 0;
     width: 100%;
 }
@@ -519,6 +552,26 @@ body.sidebar-collapsed .nav-alert-dot {
 
 .btn-user:hover {
     background: #e9ecef;
+}
+
+.user-meta {
+    line-height: 1.2;
+    max-width: 160px;
+    min-width: 0;
+    text-align: left;
+}
+
+.user-name,
+.user-role {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-role {
+    color: #64748b;
+    font-size: 0.75rem;
 }
 
 .user-avatar {
@@ -984,8 +1037,13 @@ body.sidebar-collapsed .nav-alert-dot {
         padding: 0.625rem 0.75rem;
     }
     
-    .btn-user .user-name {
-        display: none;
+    /* Only the avatar is visible; name and role stay available to screen readers. */
+    .btn-user .user-meta {
+        clip-path: inset(50%);
+        height: 1px;
+        overflow: hidden;
+        position: absolute;
+        width: 1px;
     }
 }
 
@@ -1317,7 +1375,6 @@ body {
     gap: 0.6rem;
 }
 
-.dashboard-role-pill,
 .dashboard-health-pill {
     align-items: center;
     background: rgba(255, 255, 255, 0.92);
@@ -4894,7 +4951,7 @@ body {
     }
 }
 
-/* Density and accessibility layer */
+/* Accessibility layer */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: 2px solid var(--app-primary);
     outline-offset: 2px;
@@ -4942,207 +4999,6 @@ body {
         min-width: 40px;
         min-height: 40px;
     }
-}
-
-.header-icon-btn[aria-pressed="true"] {
-    background: rgba(37, 99, 235, 0.1);
-    border-color: rgba(37, 99, 235, 0.2);
-    color: var(--app-primary);
-}
-
-html.app-density-compact {
-    --header-height: 56px;
-    --app-radius: 10px;
-}
-
-html.app-density-compact body {
-    font-size: 0.875rem;
-}
-
-html.app-density-compact main.flex-grow-1 {
-    padding: 0.85rem !important;
-}
-
-@media (min-width: 992px) {
-    html.app-density-compact main.flex-grow-1 {
-        padding: 1rem !important;
-    }
-}
-
-html.app-density-compact .header-content {
-    min-height: 56px;
-}
-
-html.app-density-compact .header-title h1 {
-    font-size: 1rem;
-}
-
-html.app-density-compact .header-search {
-    min-height: 38px;
-}
-
-html.app-density-compact .sidebar-brand {
-    height: 56px;
-}
-
-html.app-density-compact .nav-link,
-html.app-density-compact .sidebar .nav-link {
-    min-height: 38px;
-    padding-bottom: 0.45rem;
-    padding-top: 0.45rem;
-}
-
-html.app-density-compact .sidebar-section-label {
-    margin-top: 0.65rem;
-    padding-bottom: 0.2rem;
-}
-
-html.app-density-compact .dashboard-hero,
-html.app-density-compact .alerts-hero,
-html.app-density-compact .cohorts-hero,
-html.app-density-compact .form-page-hero,
-html.app-density-compact .cohort-detail-hero,
-html.app-density-compact .marketing-workflow-hero,
-html.app-density-compact .coach-calendar-hero,
-html.app-density-compact .auth-login-card,
-html.app-density-compact .account-hero,
-html.app-density-compact .reports-hero,
-html.app-density-compact .users-hero {
-    border-radius: 14px;
-    padding: 1rem;
-}
-
-html.app-density-compact .dashboard-hero__title,
-html.app-density-compact .alerts-hero__title,
-html.app-density-compact .cohorts-hero__title,
-html.app-density-compact .form-page-hero__title,
-html.app-density-compact .cohort-detail-hero h1,
-html.app-density-compact .marketing-workflow-hero h1,
-html.app-density-compact .coach-calendar-hero h1,
-html.app-density-compact .account-hero h1,
-html.app-density-compact .reports-hero h1,
-html.app-density-compact .users-hero h1 {
-    font-size: 1.28rem;
-}
-
-html.app-density-compact .metric-card,
-html.app-density-compact .app-panel,
-html.app-density-compact .cohort-detail-kpi,
-html.app-density-compact .marketing-summary-card,
-html.app-density-compact .coach-calendar-kpi,
-html.app-density-compact .account-summary-card,
-html.app-density-compact .reports-kpi,
-html.app-density-compact .users-kpi {
-    border-radius: 10px;
-}
-
-html.app-density-compact .metric-card,
-html.app-density-compact .app-panel,
-html.app-density-compact .cohort-detail-kpi,
-html.app-density-compact .marketing-summary-card,
-html.app-density-compact .coach-calendar-kpi,
-html.app-density-compact .account-summary-card,
-html.app-density-compact .reports-kpi,
-html.app-density-compact .users-kpi,
-html.app-density-compact .cohort-mobile-card,
-html.app-density-compact .coach-mobile-card,
-html.app-density-compact .reports-mobile-card,
-html.app-density-compact .users-mobile-card {
-    padding: 0.75rem;
-}
-
-html.app-density-compact .form-workbench,
-html.app-density-compact .reports-table-panel,
-html.app-density-compact .users-directory-panel,
-html.app-density-compact .coach-list-panel {
-    padding: 0;
-}
-
-html.app-density-compact .app-panel__header,
-html.app-density-compact .form-workbench__header,
-html.app-density-compact .coach-list-panel__header,
-html.app-density-compact .reports-table-panel .app-panel__header {
-    margin-bottom: 0.7rem;
-    padding: 0.75rem;
-}
-
-html.app-density-compact .form-workbench__body {
-    padding: 0.75rem;
-}
-
-html.app-density-compact .form-workbench .form-section,
-html.app-density-compact .form-section,
-html.app-density-compact .cohort-comment-form,
-html.app-density-compact .account-profile-card {
-    border-radius: 10px;
-    margin-bottom: 0.75rem;
-    padding: 0.75rem;
-}
-
-html.app-density-compact .app-panel__title {
-    font-size: 0.9rem;
-}
-
-html.app-density-compact .app-panel__subtitle,
-html.app-density-compact .metric-card__label,
-html.app-density-compact .cohort-detail-kpi p,
-html.app-density-compact .marketing-summary-card p,
-html.app-density-compact .coach-calendar-kpi p,
-html.app-density-compact .account-summary-card p,
-html.app-density-compact .reports-kpi p,
-html.app-density-compact .users-kpi p {
-    font-size: 0.7rem;
-}
-
-html.app-density-compact .metric-card {
-    min-height: 132px;
-}
-
-html.app-density-compact .metric-card__icon,
-html.app-density-compact .cohort-detail-kpi__icon,
-html.app-density-compact .marketing-summary-card__icon,
-html.app-density-compact .coach-calendar-kpi__icon,
-html.app-density-compact .account-summary-card__icon,
-html.app-density-compact .reports-kpi__icon,
-html.app-density-compact .users-kpi__icon {
-    flex-basis: 38px;
-    height: 38px;
-    width: 38px;
-}
-
-html.app-density-compact .metric-card__value {
-    font-size: 1.55rem;
-}
-
-html.app-density-compact .table > :not(caption) > * > * {
-    padding: 0.45rem 0.55rem;
-}
-
-html.app-density-compact .btn {
-    --bs-btn-padding-y: 0.34rem;
-    --bs-btn-padding-x: 0.65rem;
-}
-
-html.app-density-compact .btn-sm {
-    --bs-btn-padding-y: 0.25rem;
-    --bs-btn-padding-x: 0.5rem;
-}
-
-html.app-density-compact .form-control,
-html.app-density-compact .form-select {
-    min-height: 38px;
-    padding-bottom: 0.4rem;
-    padding-top: 0.4rem;
-}
-
-html.app-density-compact .badge-status,
-html.app-density-compact .badge {
-    font-size: 0.68rem;
-}
-
-html.app-density-compact .empty-state {
-    padding-bottom: 1.2rem;
-    padding-top: 1.2rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

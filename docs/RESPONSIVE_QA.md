@@ -31,8 +31,10 @@ Distribución:
 | Elemento | Breakpoint | Estado |
 |---|---|---|
 | `<a class="skip-link">` | todos | visible:translateY(-150%); focus:translateY(0) → aparece sólo al recibir foco. |
-| `<header class="header">` | xs | usa `d-flex` con hijos que se reorganizan; el botón "Nueva cohorte" se oculta (< lg). |
-| Búsqueda desktop `.header-search` | ≥ xl | `min-width: 360px` (no overflow). < xl está `display: none`, se usa `.header-search--mobile` con `min-width: 0; width: 100%`. |
+| `<header class="header">` | todos | tres zonas: título, búsqueda, alertas y usuario. El título y el nombre se recortan con puntos suspensivos; en xs solo se ve el avatar, y el nombre y el rol siguen disponibles para lectores de pantalla. Sin "Nueva cohorte" ni modo compacto (DASH-001, DASH-002). |
+| Búsqueda desktop `.header-search` | ≥ xl | hasta 420 px, mínimo 280 px, con el botón "Buscar" dentro del campo y foco visible en todo el campo. < xl está `display: none`, se usa `.header-search--mobile` con `min-width: 0; width: 100%`; la lupa solo aparece con permiso de Cohortes. |
+| `#main-content` | todos | `min-width: 0`: las tablas anchas se desplazan dentro de `.table-responsive` y no ensanchan la página ni la barra superior. |
+| Botones de filtros (Cohortes y Plan Maestro) | todos | ≥ lg: "Aplicar filtros" y "Restablecer" a la izquierda; "Nueva cohorte" (Cohortes) o CSV/XLSX (Plan Maestro) a la derecha. < lg: apilados a ancho completo. |
 | `.alerts-search` y `.alerts-toolbar` | xs | ahora wrap correctamente, flex-wrap incluido. |
 | `.alerts-filter-group` | xs | sin `min-width`, envuelve dentro de `.alerts-toolbar`. |
 | `.coach-gantt-shell > .gantt-wrapper` | xs | overflow-x:auto + touch scroll; el `min-width: 920 px` se desliza horizontalmente. |

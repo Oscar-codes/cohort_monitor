@@ -132,7 +132,6 @@ class CohortController extends Controller
             'activeFilters'          => $activeFilters,
             'bootcampTypes'          => $bootcampTypes,
             'projectNames'           => $projectNames,
-            'canCreate'              => Auth::canCreateCohort(),
             'canEdit'                => Auth::canEditCohort(),
             'canDelete'              => Auth::canDeleteCohort(),
             'totalRows'              => $totalRows,

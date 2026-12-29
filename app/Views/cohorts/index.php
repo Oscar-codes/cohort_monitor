@@ -339,16 +339,8 @@ foreach ($statusConfig as $statusKey => $cfg) {
                 <i class="bi bi-x-circle me-1"></i>Limpiar filtros
             </a>
         <?php endif; ?>
-
-        <?php if ($canCreate ?? false): ?>
-            <a href="/cohorts/create" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i>
-                <span class="d-none d-sm-inline">Nueva Cohorte</span>
-                <span class="d-sm-none">Nueva</span>
-            </a>
-        <?php endif; ?>
     </div>
-</div>
+</section>
 
 <!-- ── Filtros ──────────────────────────────────────────── -->
 <div class="kodigo-card cohort-filter-panel mb-4" id="cohort-filters" data-elevation="1">
@@ -433,12 +425,17 @@ foreach ($statusConfig as $statusKey => $cfg) {
                     <i class="bi bi-search me-1"></i>Aplicar filtros
                 </button>
                 <a href="/cohorts" class="btn btn-outline-secondary">Restablecer</a>
+                <?php if ($canCreate ?? false): ?>
+                <a href="/cohorts/create" class="btn btn-primary ms-lg-auto">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva cohorte
+                </a>
+                <?php endif; ?>
             </div>
         </form>
 
         <?php require APP_ROOT . '/app/Views/partials/active-filters.php'; ?>
     </div>
-</section>
+</div>
 
 <!-- ── Summary cards ───────────────────────────────────── -->
 <?php
