@@ -2808,6 +2808,65 @@ body {
     height: auto;
 }
 
+.cohort-workflow__state,
+.cohort-workflow__action {
+    align-items: center;
+    display: flex;
+    gap: 0.6rem;
+}
+
+.cohort-workflow__state {
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.cohort-workflow__action {
+    margin-top: 0.6rem;
+}
+
+.cohort-workflow__action .btn {
+    flex-shrink: 0;
+}
+
+.cohort-workflow__action .small {
+    line-height: 1.25;
+}
+
+/* DET-005: from 1200 px the whole block fits in a 1366x620 viewport. */
+@media (min-width: 1200px) {
+    .cohort-detail-kpi {
+        padding-block: 0.75rem;
+    }
+
+    .cohort-workflow .kodigo-card__header,
+    .cohort-workflow .kodigo-card__body {
+        padding: 0.5rem 1rem;
+    }
+
+    .cohort-workflow .kodigo-card__subtitle {
+        margin-top: 0;
+    }
+
+    .cohort-workflow__state {
+        margin-bottom: 0.35rem;
+    }
+
+    .cohort-workflow__form .form-label {
+        margin-bottom: 0.2rem;
+    }
+
+    /* One visible line; it can still be resized. */
+    .cohort-workflow__form textarea {
+        height: 2.25rem;
+        min-height: 2.25rem;
+        padding: 0.35rem 0.75rem;
+    }
+
+    .cohort-workflow__action {
+        margin-top: 0.4rem;
+    }
+}
+
 .cohort-timeline {
     display: grid;
     gap: 0.8rem;

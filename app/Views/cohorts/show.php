@@ -117,16 +117,16 @@ $canDeleteThisCohort = in_array($ts, \App\Services\CohortStatus::DELETABLE, true
 $workflowActionMap = [
     'cancelled' => [
         'title' => 'Cancelar cohorte',
-        'description' => 'Usa esta acción cuando la cohorte no se ejecutará y debe quedar fuera del flujo activo.',
+        'description' => 'Queda fuera del flujo activo.',
         'buttonClass' => 'btn-danger',
         'icon' => 'bi-x-circle',
         'requiresReason' => true,
         'reasonLabel' => 'Motivo de cancelación',
-        'placeholder' => 'Ej. No alcanzó estudiantes mínimos o se pausó el proyecto.',
+        'placeholder' => 'Ej. No alcanzó el mínimo.',
     ],
     'reactivate' => [
         'title' => 'Reactivar cohorte',
-        'description' => 'Quita la cancelación; el estado vuelve a calcularse por las fechas de inicio y fin. Requiere fechas, coach y horario.',
+        'description' => 'Vuelve al estado según sus fechas. Requiere fechas, coach y horario.',
         'buttonClass' => 'btn-secondary',
         'icon' => 'bi-arrow-counterclockwise',
         'requiresReason' => false,
@@ -348,17 +348,17 @@ $workflowActionMap = [
 
     <div class="col-xl-4">
         <?php if ($canManageStatus): ?>
-            <section class="kodigo-card cohort-detail-panel mb-4" data-status-workflow data-elevation="1">
+            <section class="kodigo-card cohort-detail-panel cohort-workflow mb-4" data-status-workflow data-elevation="1">
                 <div class="kodigo-card__header">
                     <div>
                         <h2 class="kodigo-card__title"><i class="bi bi-arrow-repeat"></i> Workflow de estado</h2>
-                        <p class="kodigo-card__subtitle">El estado se calcula por las fechas de inicio y fin. Aquí solo se puede cancelar o reactivar la cohorte.</p>
+                        <p class="kodigo-card__subtitle">Se calcula por las fechas de inicio y fin.</p>
                     </div>
                 </div>
 
                 <div class="kodigo-card__body">
-                <div class="mb-3 p-3 rounded border bg-light-subtle">
-                    <div class="small text-uppercase text-muted fw-semibold mb-1">Estado actual</div>
+                <div class="cohort-workflow__state">
+                    <span class="small text-uppercase text-muted fw-semibold">Estado actual</span>
                     <span class="kodigo-pill" data-tone="<?= htmlspecialchars($badgeTone) ?>">
                         <span class="kodigo-pill__dot" aria-hidden="true"></span>
                         <i class="bi <?= htmlspecialchars($badgeIcon) ?> me-1" aria-hidden="true"></i><?= htmlspecialchars($badgeLabel) ?>
@@ -367,7 +367,7 @@ $workflowActionMap = [
 
                 <?php if ($workflowTransitions === []): ?>
                     <div class="alert alert-secondary mb-0" role="alert">
-                        No hay acciones de workflow disponibles para esta cohorte en su estado actual.
+                        No hay acciones disponibles en este estado.
                     </div>
                 <?php else: ?>
                     <div class="d-grid gap-3">
@@ -376,25 +376,18 @@ $workflowActionMap = [
                             <?php if (!$action): ?>
                                 <?php continue; ?>
                             <?php endif; ?>
-                            <form method="POST" action="/cohorts/<?= (int) $cohort['id'] ?>/status<?= $originQuery ?>" class="border rounded p-3 bg-body-tertiary">
+                            <form method="POST" action="/cohorts/<?= (int) $cohort['id'] ?>/status<?= $originQuery ?>" class="cohort-workflow__form">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="target_status" value="<?= htmlspecialchars($targetStatus) ?>">
-                                <div class="d-flex flex-column gap-2">
-                                    <div>
-                                        <div class="fw-semibold"><?= htmlspecialchars($action['title']) ?></div>
-                                        <div class="small text-muted"><?= htmlspecialchars($action['description']) ?></div>
-                                    </div>
-                                    <?php if ($action['requiresReason']): ?>
-                                        <div>
-                                            <label class="form-label"><?= htmlspecialchars($action['reasonLabel']) ?></label>
-                                            <textarea name="status_reason" class="form-control" rows="2" required placeholder="<?= htmlspecialchars($action['placeholder']) ?>"></textarea>
-                                        </div>
-                                    <?php endif; ?>
-                                    <div>
-                                        <button type="submit" class="btn <?= htmlspecialchars($action['buttonClass']) ?> btn-sm">
-                                            <i class="bi <?= htmlspecialchars($action['icon']) ?> me-1"></i><?= htmlspecialchars($action['title']) ?>
-                                        </button>
-                                    </div>
+                                <?php if ($action['requiresReason']): ?>
+                                    <label class="form-label" for="status-reason-<?= htmlspecialchars($targetStatus) ?>"><?= htmlspecialchars($action['reasonLabel']) ?></label>
+                                    <textarea id="status-reason-<?= htmlspecialchars($targetStatus) ?>" name="status_reason" class="form-control" rows="2" required placeholder="<?= htmlspecialchars($action['placeholder']) ?>"></textarea>
+                                <?php endif; ?>
+                                <div class="cohort-workflow__action">
+                                    <button type="submit" class="btn <?= htmlspecialchars($action['buttonClass']) ?> btn-sm">
+                                        <i class="bi <?= htmlspecialchars($action['icon']) ?> me-1"></i><?= htmlspecialchars($action['title']) ?>
+                                    </button>
+                                    <span class="small text-muted"><?= htmlspecialchars($action['description']) ?></span>
                                 </div>
                             </form>
                         <?php endforeach; ?>
