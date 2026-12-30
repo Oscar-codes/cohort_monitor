@@ -57,6 +57,8 @@
             'text'  => number_format($barPct, 1) . ' % (' . number_format($barCount) . ')',
         ];
     }
+    // DET-006: origin carried by the links to the detail.
+    $originQuery        = htmlspecialchars(\App\Services\CohortService::originQuery('dashboard', ['year' => $admissionsYear]));
     $riskCommentCount   = count($riskComments ?? []);
     $riskStageCount     = count($atRiskStages ?? []);
 
@@ -222,7 +224,7 @@
                 </a>
                 <?php endforeach; ?>
                 <?php foreach (($riskComments ?? []) as $rc): ?>
-                <a href="/cohorts/<?= (int) $rc['cohort_id'] ?>" class="dashboard-alert-item">
+                <a href="/cohorts/<?= (int) $rc['cohort_id'] ?><?= $originQuery ?>" class="dashboard-alert-item">
                     <span class="dashboard-alert-dot is-danger"></span>
                     <span>
                         <strong><?= htmlspecialchars($rc['cohort_code']) ?></strong>
@@ -426,7 +428,7 @@
                         $startTs = strtotime($uc['start_date']);
                         $daysLeft = $startTs ? (new DateTimeImmutable(CohortStatus::today()))->diff(new DateTimeImmutable(substr((string) $uc['start_date'], 0, 10)))->days : null;
                     ?>
-                    <a href="/cohorts/<?= (int) $uc['id'] ?>" class="dashboard-upcoming-item" data-upcoming-code="<?= htmlspecialchars($uc['cohort_code']) ?>">
+                    <a href="/cohorts/<?= (int) $uc['id'] ?><?= $originQuery ?>" class="dashboard-upcoming-item" data-upcoming-code="<?= htmlspecialchars($uc['cohort_code']) ?>">
                         <span class="dashboard-date-chip">
                             <strong><?= $startTs ? date('d', $startTs) : '--' ?></strong>
                             <small><?= $startTs ? $monthsEs[(int) date('n', $startTs)] : '--' ?></small>

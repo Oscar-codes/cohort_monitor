@@ -6,6 +6,8 @@ use App\Services\CohortStatus;
 $reportData = isset($reportData) && is_array($reportData) ? $reportData : [];
 $filters = isset($filters) && is_array($filters) ? $filters : [];
 $rawFilters = isset($rawFilters) && is_array($rawFilters) ? $rawFilters : [];
+// DET-006: origin and applied filters carried by the links to the detail.
+$originQuery = htmlspecialchars(\App\Services\CohortService::originQuery('reportes', isset($filters) && is_array($filters) ? $filters : []));
 $areaLabels = isset($areaLabels) && is_array($areaLabels) ? $areaLabels : [];
 
 $cohorts = $reportData['cohorts'] ?? [];
@@ -276,7 +278,7 @@ if (!function_exists('reportDate')) {
                     <?php foreach ($cohorts as $c): ?>
                         <tr class="<?= ($c['at_risk'] ?? 0) ? 'reports-row-risk' : '' ?>">
                             <td>
-                                <a href="/cohorts/<?= (int) $c['id'] ?>" class="text-decoration-none fw-semibold">
+                                <a href="/cohorts/<?= (int) $c['id'] ?><?= $originQuery ?>" class="text-decoration-none fw-semibold">
                                     <?= htmlspecialchars($c['name']) ?>
                                 </a>
                             </td>
@@ -317,7 +319,7 @@ if (!function_exists('reportDate')) {
                 <article class="reports-mobile-card <?= ($c['at_risk'] ?? 0) ? 'is-risk' : '' ?>">
                     <div class="reports-mobile-card__top">
                         <div>
-                            <a href="/cohorts/<?= (int) $c['id'] ?>"><?= htmlspecialchars($c['cohort_code'] ?? 'N/A') ?></a>
+                            <a href="/cohorts/<?= (int) $c['id'] ?><?= $originQuery ?>"><?= htmlspecialchars($c['cohort_code'] ?? 'N/A') ?></a>
                             <h3><?= htmlspecialchars($c['name']) ?></h3>
                         </div>
                         <span class="kodigo-pill" data-tone="<?= htmlspecialchars(CohortStatus::tone($c['effective_status'] ?? null)) ?>">

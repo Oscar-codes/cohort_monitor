@@ -53,7 +53,7 @@ if (!function_exists('coachInitial')) {
 
 $filters = $filters ?? [];
 $activeFilters = $activeFilters ?? [];
-$querySuffix = !empty($activeFilters) ? ('?' . http_build_query($activeFilters)) : '';
+$querySuffix = htmlspecialchars(\App\Services\CohortService::originQuery('coaches', $activeFilters)); // DET-006
 $stats = $stats ?? ['total_coaches' => 0, 'total_cohorts' => 0, 'avg_completion' => 0, 'finishing_soon' => 0];
 $entries = $entries ?? [];
 $groupedByCoach = $groupedByCoach ?? [];

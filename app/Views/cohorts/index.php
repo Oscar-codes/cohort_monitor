@@ -242,7 +242,8 @@ function renderCohortMobileCard(array $cohort, string $querySuffix, bool $canEdi
 $filters = $filters ?? [];
 $activeFilters = $activeFilters ?? [];
 $cohorts = isset($cohorts) && is_array($cohorts) ? $cohorts : [];
-$querySuffix = !empty($activeFilters) ? ('?' . http_build_query($activeFilters)) : '';
+// DET-006: origin and filters carried by the links to the detail and edit pages.
+$querySuffix = htmlspecialchars(\App\Services\CohortService::originQuery('cohortes', $activeFilters));
 $canEditVal = $canEdit ?? false;
 $canDeleteVal = $canDelete ?? false;
 

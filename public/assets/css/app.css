@@ -2823,7 +2823,7 @@ body {
     padding: 0.9rem;
 }
 
-.cohort-timeline__icon {
+.cohort-timeline__item .cohort-timeline__icon {
     align-items: center;
     background: #e2e8f0;
     border-radius: 11px;
@@ -2835,12 +2835,12 @@ body {
     width: 38px;
 }
 
-.cohort-timeline__item.is-complete .cohort-timeline__icon {
+.cohort-timeline__item.is-reached .cohort-timeline__icon {
     background: rgba(22, 163, 74, 0.12);
     color: var(--app-success);
 }
 
-.cohort-timeline__item.is-upcoming .cohort-timeline__icon {
+.cohort-timeline__item.is-next .cohort-timeline__icon {
     background: rgba(37, 99, 235, 0.1);
     color: var(--app-primary);
 }
@@ -2861,6 +2861,14 @@ body {
     font-size: 0.8rem;
     font-weight: 650;
     margin-top: 0.2rem;
+}
+
+.cohort-timeline__item.is-reached .cohort-timeline__state {
+    color: var(--app-success);
+}
+
+.cohort-timeline__item.is-next .cohort-timeline__state {
+    color: var(--app-primary);
 }
 
 .cohort-info-grid,

@@ -91,7 +91,7 @@ function master(string $query): array
     preg_match('/data-active-filters="(\d+)">(.*?)<\/div>/s', $html, $chips);
     check(isset($total[1], $adm[2], $chips[1]), "Plan Maestro{$query}: cards/chips not found");
     return [
-        'codes'  => codesIn($html, '/cohorts/\d+'),
+        'codes'  => codesIn($html, '/cohorts/\d+\?[^"]*'),
         'totals' => ['cohorts' => (int) $total[1], 'admissions' => (int) $adm[1], 'target' => (int) $adm[2]],
         'chips'  => trim(preg_replace('/\s+/', ' ', strip_tags($chips[2]))),
         'html'   => $html,

@@ -71,6 +71,22 @@ class CohortService
         'financial_actual_revenue_b2c' => 'Ingreso actual B2C',
     ];
 
+    private const LIST_FILTERS = ['search', 'bootcamp_type', 'related_project', 'start_date', 'end_date', 'business_model', 'cohort_status'];
+
+    /**
+     * DET-006: views that link to the cohort detail (?from=<key>). Closed list:
+     * the way back is always one of these paths plus its own known filters.
+     */
+    public const ORIGINS = [
+        'cohortes'     => ['path' => '/cohorts',        'label' => 'Cohortes',     'section' => 'cohorts',        'filters' => [...self::LIST_FILTERS, 'closed_year', 'upcoming_days']],
+        'plan-maestro' => ['path' => '/cohorts/master', 'label' => 'Plan Maestro', 'section' => 'cohorts_master', 'filters' => [...self::LIST_FILTERS, 'closed_year', 'upcoming_days']],
+        'dashboard'    => ['path' => '/',               'label' => 'Dashboard',    'section' => 'dashboard',      'filters' => ['year']],
+        'alertas'      => ['path' => '/alerts',         'label' => 'Alertas',      'section' => 'alerts',         'filters' => []],
+        'coaches'      => ['path' => '/coaches',        'label' => 'Coaches',      'section' => 'coaches',        'filters' => ['coach', 'bootcamp_type']],
+        'reportes'     => ['path' => '/reports',        'label' => 'Reportes',     'section' => 'reports',        'filters' => ['area', 'date_from', 'date_to']],
+        'marketing'    => ['path' => '/marketing',      'label' => 'Marketing',    'section' => 'marketing',      'filters' => self::LIST_FILTERS],
+    ];
+
     /** Reactivating a cancelled cohort: its status goes back to the date rule. */
     public const ACTION_REACTIVATE = 'reactivate';
 
@@ -670,7 +686,56 @@ class CohortService
         }
     }
 
+    /**
+     * DET-006: query string for the links to the detail (and its edit form) from
+     * a view, e.g. "?from=plan-maestro&back[search]=Data". The filters travel
+     * inside "back" because the edit form has fields with the same names.
+     */
+    public static function originQuery(string $from, array $filters = []): string
+    {
+        $back = self::originFilters($from, $filters);
+
+        return '?' . http_build_query(['from' => $from] + ($back === [] ? [] : ['back' => $back]));
+    }
+
+    /**
+     * DET-006: way back read from the request. A missing or unknown origin, or a
+     * view the user cannot open, falls back to Cohortes without filters.
+     *
+     * @param array $query $_GET
+     * @return array{label: string, url: string, query: string} query: suffix that keeps the origin ('' if none)
+     */
+    public static function origin(array $query): array
+    {
+        $from = $query['from'] ?? null;
+        if (!is_string($from) || !isset(self::ORIGINS[$from]) || !Auth::canAccess(self::ORIGINS[$from]['section'])) {
+            return ['label' => self::ORIGINS['cohortes']['label'], 'url' => self::ORIGINS['cohortes']['path'], 'query' => ''];
+        }
+
+        $back = self::originFilters($from, $query['back'] ?? null);
+
+        return [
+            'label' => self::ORIGINS[$from]['label'],
+            'url'   => self::ORIGINS[$from]['path'] . ($back === [] ? '' : '?' . http_build_query($back)),
+            'query' => self::originQuery($from, $back),
+        ];
+    }
+
     // ─── Private helpers ─────────────────────────────────
+
+    /** DET-006: known, non-empty text filters of an origin; anything else is dropped. */
+    private static function originFilters(string $from, mixed $filters): array
+    {
+        $known = [];
+        foreach (self::ORIGINS[$from]['filters'] as $key) {
+            $value = is_array($filters) ? ($filters[$key] ?? null) : null;
+            if (is_string($value) && trim($value) !== '' && strlen($value) <= 255) {
+                $known[$key] = $value;
+            }
+        }
+
+        return $known;
+    }
 
     /**
      * Enrich a cohort row with calculated milestone dates.

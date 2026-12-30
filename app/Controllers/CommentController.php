@@ -30,7 +30,7 @@ class CommentController extends Controller
 
         if (empty($body)) {
             Auth::flash('error', 'El comentario no puede estar vacío.');
-            $this->redirect('/cohorts/' . $cohortId);
+            $this->redirect('/cohorts/' . $cohortId . CohortService::origin($_GET)['query']);
             return;
         }
 
@@ -41,6 +41,6 @@ class CommentController extends Controller
 
         $this->alertService->addComment((int) $cohortId, $body, $category);
         Auth::flash('success', 'Comentario agregado.');
-        $this->redirect('/cohorts/' . $cohortId);
+        $this->redirect('/cohorts/' . $cohortId . CohortService::origin($_GET)['query']);
     }
 }

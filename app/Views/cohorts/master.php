@@ -9,6 +9,8 @@ $bootcampTypes = isset($bootcampTypes) && is_array($bootcampTypes) ? $bootcampTy
 $projectNames = isset($projectNames) && is_array($projectNames) ? $projectNames : [];
 // Applied filters, carried by Ver finanzas, CSV and XLSX.
 $querySuffix = !empty($activeFilters) ? ('?' . http_build_query($activeFilters)) : '';
+// DET-006: origin and filters carried by the links to the detail and edit pages.
+$originQuery = htmlspecialchars(\App\Services\CohortService::originQuery('plan-maestro', $activeFilters));
 
 $totalRows = (int) ($totalRows ?? 0);
 $totalAdmissionsTarget = max(0, (int) ($totalAdmissionsTarget ?? 0));
@@ -266,7 +268,7 @@ if (!function_exists('masterStatusTone')) {
                         ?>
                         <tr>
                             <td>
-                                <a href="/cohorts/<?= (int) $cohort['id'] ?>" class="text-decoration-none fw-semibold">
+                                <a href="/cohorts/<?= (int) $cohort['id'] ?><?= $originQuery ?>" class="text-decoration-none fw-semibold">
                                     <?= htmlspecialchars((string) ($cohort['cohort_code'] ?? 'N/A')) ?>
                                 </a>
                                 <div class="small text-muted"><?= htmlspecialchars((string) ($cohort['name'] ?? '—')) ?></div>
@@ -307,11 +309,11 @@ if (!function_exists('masterStatusTone')) {
                             </td>
                             <td>
                                 <div class="d-flex gap-1">
-                                    <a href="/cohorts/<?= (int) $cohort['id'] ?>" class="btn btn-sm btn-outline-primary" title="Ver detalle">
+                                    <a href="/cohorts/<?= (int) $cohort['id'] ?><?= $originQuery ?>" class="btn btn-sm btn-outline-primary" title="Ver detalle">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <?php if ($canEdit ?? false): ?>
-                                        <a href="/cohorts/<?= (int) $cohort['id'] ?>/edit" class="btn btn-sm btn-outline-warning" title="Editar">
+                                        <a href="/cohorts/<?= (int) $cohort['id'] ?>/edit<?= $originQuery ?>" class="btn btn-sm btn-outline-warning" title="Editar">
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                     <?php endif; ?>

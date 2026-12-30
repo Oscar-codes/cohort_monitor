@@ -14,6 +14,8 @@
         'marketing'      => ['Marketing', 'bg-warning-subtle text-warning'],
     ];
 
+    // DET-006: origin carried by the links to the detail.
+    $originQuery = \App\Services\CohortService::originQuery('alertas');
     $riskItems = [];
     $affectedCohorts = [];
 
@@ -79,7 +81,7 @@
             'body' => $comment['body'] ?? '',
             'actor' => $comment['author_name'] ?? 'Sin autor',
             'date' => $comment['created_at'] ?? null,
-            'url' => '/cohorts/' . $cohortId,
+            'url' => '/cohorts/' . $cohortId . $originQuery,
             'cta' => 'Ver cohorte',
         ];
 
@@ -213,7 +215,7 @@
                     <div class="risk-item__body">
                         <div class="risk-item__top">
                             <div>
-                                <a href="/cohorts/<?= (int) $item['cohort_id'] ?>" class="risk-item__cohort"><?= htmlspecialchars($item['cohort_code']) ?></a>
+                                <a href="/cohorts/<?= (int) $item['cohort_id'] ?><?= htmlspecialchars($originQuery) ?>" class="risk-item__cohort"><?= htmlspecialchars($item['cohort_code']) ?></a>
                                 <span class="risk-item__name"><?= htmlspecialchars($item['cohort_name']) ?></span>
                             </div>
                             <span class="kodigo-pill" data-tone="<?= htmlspecialchars($item['tone']) ?>"><span class="kodigo-pill__dot" aria-hidden="true"></span><?= htmlspecialchars($item['severity']) ?></span>
@@ -262,7 +264,7 @@
                 <div class="affected-cohort-list">
                 <?php foreach (array_slice($affectedCohorts, 0, 8, true) as $cohort): ?>
                 <?php $cohortTotal = (int) $cohort['marketing'] + (int) $cohort['comments']; ?>
-                <a href="/cohorts/<?= (int) $cohort['id'] ?>" class="affected-cohort-item">
+                <a href="/cohorts/<?= (int) $cohort['id'] ?><?= htmlspecialchars($originQuery) ?>" class="affected-cohort-item">
                     <span>
                         <strong><?= htmlspecialchars($cohort['code']) ?></strong>
                         <small><?= htmlspecialchars($cohort['name']) ?></small>

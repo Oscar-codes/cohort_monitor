@@ -62,6 +62,11 @@ final class CohortStatus
     /** Statuses that still allow deleting the cohort (COH-009). */
     public const DELETABLE = [self::NOT_STARTED, self::NO_DATES, self::CANCELLED];
 
+    /** Timeline milestone states (DET-002). */
+    public const MILESTONE_REACHED = 'reached';
+    public const MILESTONE_NEXT    = 'next';
+    public const MILESTONE_PENDING = 'pending';
+
     private static ?string $frozenToday = null;
     private static ?DateTimeImmutable $frozenNow = null;
 
@@ -199,6 +204,37 @@ final class CohortStatus
         $progress = self::trainingProgress($startDate, $endDate, $today);
 
         return $progress === null ? 'Sin fecha de fin' : number_format($progress, 1, '.', '') . ' %';
+    }
+
+    /**
+     * DET-002: state of each timeline milestone, same "today" as the status rule.
+     *   date <= today                      → reached
+     *   first date (in order) after today  → next, with the days left
+     *   any other date, or no date         → pending
+     *
+     * @param array<string, string|null> $dates key => date, in chronological order
+     * @return array<string, array{state: string, days: int|null}>
+     */
+    public static function milestones(array $dates, ?string $today = null): array
+    {
+        $today ??= self::today();
+        $nextFound = false;
+        $milestones = [];
+        foreach ($dates as $key => $value) {
+            $date = self::dateOnly($value);
+            $state = self::MILESTONE_PENDING;
+            $days = null;
+            if ($date !== null && $date <= $today) {
+                $state = self::MILESTONE_REACHED;
+            } elseif ($date !== null && !$nextFound) {
+                $nextFound = true;
+                $state = self::MILESTONE_NEXT;
+                $days = (new DateTimeImmutable($today))->diff(new DateTimeImmutable($date))->days;
+            }
+            $milestones[$key] = ['state' => $state, 'days' => $days];
+        }
+
+        return $milestones;
     }
 
     /**

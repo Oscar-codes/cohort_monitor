@@ -255,7 +255,7 @@ if (!function_exists('marketingStatusTone')) {
                                     <a href="/cohorts/<?= (int) $c['id'] ?>/marketing" class="btn btn-sm btn-outline-primary" title="Ver marketing">
                                         <i class="bi bi-megaphone"></i>
                                     </a>
-                                    <a href="/cohorts/<?= (int) $c['id'] ?>" class="btn btn-sm btn-outline-secondary" title="Ver detalle">
+                                    <a href="/cohorts/<?= (int) $c['id'] ?><?= htmlspecialchars(\App\Services\CohortService::originQuery('marketing', $activeFilters)) ?>" class="btn btn-sm btn-outline-secondary" title="Ver detalle">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                 </div>

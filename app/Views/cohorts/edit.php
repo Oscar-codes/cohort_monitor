@@ -70,6 +70,7 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
 
 <?php else: ?>
 
+<?php $origin ??= \App\Services\CohortService::origin([]); // DET-006 ?>
 <section class="form-page-hero mb-4">
     <div>
         <div class="dashboard-eyebrow">
@@ -80,11 +81,11 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
         <p class="form-page-hero__copy"><?= htmlspecialchars($cohort['name']) ?></p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="/cohorts/<?= $cohort['id'] ?>" class="btn btn-outline-light">
+        <a href="/cohorts/<?= $cohort['id'] ?><?= htmlspecialchars($origin['query']) ?>" class="btn btn-outline-light">
             <i class="bi bi-eye me-1"></i> Ver detalle
         </a>
-        <a href="/cohorts" class="btn btn-light">
-            <i class="bi bi-arrow-left me-1"></i> Cohortes
+        <a href="<?= htmlspecialchars($origin['url']) ?>" class="btn btn-light">
+            <i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars($origin['label']) ?>
         </a>
     </div>
 </section>
@@ -108,7 +109,7 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
                 </div>
             </div>
             <div class="form-workbench__body">
-                <form method="POST" action="/cohorts/<?= $cohort['id'] ?>" class="needs-validation" novalidate>
+                <form method="POST" action="/cohorts/<?= $cohort['id'] ?><?= htmlspecialchars($origin['query']) ?>" class="needs-validation" novalidate>
                     <?= csrf_field() ?>
                     <input type="hidden" name="_method" value="PUT">
 
@@ -444,7 +445,7 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
                             <i class="bi bi-lock me-1"></i> Sin permisos para editar
                         </button>
                         <?php endif; ?>
-                        <a href="/cohorts/<?= $cohort['id'] ?>" class="btn btn-outline-secondary">
+                        <a href="/cohorts/<?= $cohort['id'] ?><?= htmlspecialchars($origin['query']) ?>" class="btn btn-outline-secondary">
                             <i class="bi bi-x-lg me-1"></i> Cancelar
                         </a>
                     </div>

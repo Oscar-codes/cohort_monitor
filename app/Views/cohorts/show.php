@@ -85,15 +85,22 @@ foreach (($comments ?? []) as $comment) {
 $areaMap = ['academic' => 'Academic', 'marketing' => 'Marketing', 'admissions' => 'Admissions'];
 $areaLabel = $areaMap[$cohort['area'] ?? ''] ?? 'Sin area';
 
-$timeline = [
-    // EDIT-003: computed from the current start date (CohortService enriches the row).
-    ['label' => 'Límite de admisión', 'date' => $cohort['admission_deadline_date'] ?? null, 'icon' => 'bi-hourglass-bottom', 'empty' => 'Sin fecha de inicio'],
-    ['label' => 'Inicio', 'date' => $cohort['start_date'] ?? null, 'icon' => 'bi-flag'],
-    ['label' => '50%', 'date' => $cohort['training_date_50'] ?? null, 'icon' => 'bi-signpost-2'],
-    ['label' => '75%', 'date' => $cohort['training_date_75'] ?? null, 'icon' => 'bi-signpost-split'],
-    ['label' => 'Fin', 'date' => $cohort['end_date'] ?? null, 'icon' => 'bi-trophy'],
+// DET-002: state of the four milestones by the El Salvador date, recalculated on every request.
+$milestones = [
+    'start' => ['label' => 'Inicio', 'date' => $cohort['start_date'] ?? null, 'icon' => 'bi-flag'],
+    'half' => ['label' => '50%', 'date' => $cohort['training_date_50'] ?? null, 'icon' => 'bi-signpost-2'],
+    'three_quarters' => ['label' => '75%', 'date' => $cohort['training_date_75'] ?? null, 'icon' => 'bi-signpost-split'],
+    'end' => ['label' => 'Fin', 'date' => $cohort['end_date'] ?? null, 'icon' => 'bi-trophy'],
 ];
-$today = date('Y-m-d');
+$milestoneStates = \App\Services\CohortStatus::milestones(array_map(static fn(array $m): ?string => $m['date'], $milestones));
+$hasMilestoneStates = !in_array($ts, [\App\Services\CohortStatus::CANCELLED, \App\Services\CohortStatus::NO_DATES], true);
+$timelineProgress = $hasMilestoneStates
+    ? \App\Services\CohortStatus::trainingProgress($cohort['start_date'] ?? null, $cohort['end_date'] ?? null)
+    : null;
+
+// DET-006: way back to the view the user came from.
+$origin ??= \App\Services\CohortService::origin([]);
+$originQuery = htmlspecialchars($origin['query']);
 
 $catTones = [
     'risk'           => 'danger',
@@ -129,12 +136,17 @@ $workflowActionMap = [
 ];
 ?>
 
-<nav aria-label="breadcrumb" class="mb-4">
-    <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item"><a href="/cohorts" class="text-decoration-none">Cohortes</a></li>
-        <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($cohort['name']) ?></li>
-    </ol>
-</nav>
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <a href="<?= htmlspecialchars($origin['url']) ?>" class="btn btn-outline-secondary btn-sm" data-origin-back>
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Regresar<span class="visually-hidden"> a <?= htmlspecialchars($origin['label']) ?></span>
+    </a>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="<?= htmlspecialchars($origin['url']) ?>" class="text-decoration-none"><?= htmlspecialchars($origin['label']) ?></a></li>
+            <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($cohort['name']) ?></li>
+        </ol>
+    </nav>
+</div>
 
 <?php if ($msg = Auth::getFlash('success')): ?>
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -175,12 +187,12 @@ $workflowActionMap = [
             </a>
             */ ?>
             <?php if ($canEdit ?? false): ?>
-                <a href="/cohorts/<?= (int) $cohort['id'] ?>/edit" class="btn btn-outline-light btn-sm">
+                <a href="/cohorts/<?= (int) $cohort['id'] ?>/edit<?= $originQuery ?>" class="btn btn-outline-light btn-sm">
                     <i class="bi bi-pencil me-1"></i> Editar
                 </a>
             <?php endif; ?>
             <?php if (($canDelete ?? false) && $canDeleteThisCohort): ?>
-                <form method="POST" action="/cohorts/<?= (int) $cohort['id'] ?>"
+                <form method="POST" action="/cohorts/<?= (int) $cohort['id'] ?><?= $originQuery ?>"
                       data-confirm="Esta acción elimina la cohorte de forma permanente."
                       data-confirm-title="Eliminar cohorte"
                       data-confirm-tone="danger"
@@ -243,22 +255,48 @@ $workflowActionMap = [
                 </div>
             </div>
             <div class="kodigo-card__body">
+                <?php if ($ts === \App\Services\CohortStatus::CANCELLED): ?>
+                    <p class="small text-muted mb-3" data-timeline-note><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Cohorte cancelada: los hitos se muestran sin estado ni avance.</p>
+                <?php elseif ($timelineProgress !== null): ?>
+                    <div class="mb-3" data-timeline-progress>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">Avance de entrenamiento</span>
+                            <strong><?= htmlspecialchars($trainingProgressLabel) ?></strong>
+                        </div>
+                        <div class="dashboard-progress" role="progressbar" aria-label="Avance de entrenamiento" aria-valuenow="<?= $timelineProgress ?>" aria-valuemin="0" aria-valuemax="100">
+                            <span data-style-width="<?= $timelineProgress ?>%"></span>
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <div class="cohort-timeline">
-                    <?php foreach ($timeline as $item): ?>
+                    <?php // EDIT-003: reference date computed from the start date; not one of the four milestones. ?>
+                    <article class="cohort-timeline__item">
+                        <span class="cohort-timeline__icon"><i class="bi bi-hourglass-bottom" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>Límite de admisión</strong>
+                            <span><?= htmlspecialchars(!empty($cohort['admission_deadline_date']) ? cohortDetailDate($cohort['admission_deadline_date']) : 'Sin fecha de inicio') ?></span>
+                        </div>
+                    </article>
+                    <?php foreach ($milestones as $key => $item): ?>
                         <?php
-                        $dateValue = $item['date'];
-                        $stateClass = 'is-pending';
-                        if ($dateValue && $dateValue <= $today) {
-                            $stateClass = 'is-complete';
-                        } elseif ($dateValue) {
-                            $stateClass = 'is-upcoming';
-                        }
+                        ['state' => $state, 'days' => $daysLeft] = $milestoneStates[$key];
+                        $state = $hasMilestoneStates ? $state : 'none';
+                        $stateText = match ($state) {
+                            'reached' => 'Alcanzado',
+                            'next'    => 'Próximo: ' . ($daysLeft === 1 ? 'falta 1 día' : "faltan {$daysLeft} días"),
+                            'pending' => 'Pendiente',
+                            default   => '',
+                        };
+                        $dateText = $ts === \App\Services\CohortStatus::NO_DATES ? 'Sin fechas' : cohortDetailDate($item['date']);
                         ?>
-                        <article class="cohort-timeline__item <?= $stateClass ?>">
-                            <span class="cohort-timeline__icon"><i class="bi <?= $item['icon'] ?>"></i></span>
+                        <article class="cohort-timeline__item is-<?= $state ?>" data-milestone="<?= $key ?>" data-milestone-state="<?= $state ?>">
+                            <span class="cohort-timeline__icon"><i class="bi <?= $state === 'reached' ? 'bi-check-lg' : $item['icon'] ?>" aria-hidden="true"></i></span>
                             <div>
                                 <strong><?= htmlspecialchars($item['label']) ?></strong>
-                                <span><?= htmlspecialchars($dateValue ? cohortDetailDate($dateValue) : ($item['empty'] ?? cohortDetailDate(null))) ?></span>
+                                <span><?= htmlspecialchars($dateText) ?></span>
+                                <?php if ($stateText !== ''): ?>
+                                <span class="cohort-timeline__state"><?= htmlspecialchars($stateText) ?></span>
+                                <?php endif; ?>
                             </div>
                         </article>
                     <?php endforeach; ?>
@@ -309,6 +347,63 @@ $workflowActionMap = [
     </div>
 
     <div class="col-xl-4">
+        <?php if ($canManageStatus): ?>
+            <section class="kodigo-card cohort-detail-panel mb-4" data-status-workflow data-elevation="1">
+                <div class="kodigo-card__header">
+                    <div>
+                        <h2 class="kodigo-card__title"><i class="bi bi-arrow-repeat"></i> Workflow de estado</h2>
+                        <p class="kodigo-card__subtitle">El estado se calcula por las fechas de inicio y fin. Aquí solo se puede cancelar o reactivar la cohorte.</p>
+                    </div>
+                </div>
+
+                <div class="kodigo-card__body">
+                <div class="mb-3 p-3 rounded border bg-light-subtle">
+                    <div class="small text-uppercase text-muted fw-semibold mb-1">Estado actual</div>
+                    <span class="kodigo-pill" data-tone="<?= htmlspecialchars($badgeTone) ?>">
+                        <span class="kodigo-pill__dot" aria-hidden="true"></span>
+                        <i class="bi <?= htmlspecialchars($badgeIcon) ?> me-1" aria-hidden="true"></i><?= htmlspecialchars($badgeLabel) ?>
+                    </span>
+                </div>
+
+                <?php if ($workflowTransitions === []): ?>
+                    <div class="alert alert-secondary mb-0" role="alert">
+                        No hay acciones de workflow disponibles para esta cohorte en su estado actual.
+                    </div>
+                <?php else: ?>
+                    <div class="d-grid gap-3">
+                        <?php foreach ($workflowTransitions as $targetStatus): ?>
+                            <?php $action = $workflowActionMap[$targetStatus] ?? null; ?>
+                            <?php if (!$action): ?>
+                                <?php continue; ?>
+                            <?php endif; ?>
+                            <form method="POST" action="/cohorts/<?= (int) $cohort['id'] ?>/status<?= $originQuery ?>" class="border rounded p-3 bg-body-tertiary">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="target_status" value="<?= htmlspecialchars($targetStatus) ?>">
+                                <div class="d-flex flex-column gap-2">
+                                    <div>
+                                        <div class="fw-semibold"><?= htmlspecialchars($action['title']) ?></div>
+                                        <div class="small text-muted"><?= htmlspecialchars($action['description']) ?></div>
+                                    </div>
+                                    <?php if ($action['requiresReason']): ?>
+                                        <div>
+                                            <label class="form-label"><?= htmlspecialchars($action['reasonLabel']) ?></label>
+                                            <textarea name="status_reason" class="form-control" rows="2" required placeholder="<?= htmlspecialchars($action['placeholder']) ?>"></textarea>
+                                        </div>
+                                    <?php endif; ?>
+                                    <div>
+                                        <button type="submit" class="btn <?= htmlspecialchars($action['buttonClass']) ?> btn-sm">
+                                            <i class="bi <?= htmlspecialchars($action['icon']) ?> me-1"></i><?= htmlspecialchars($action['title']) ?>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+                </div>
+            </section>
+        <?php endif; ?>
+
         <section class="kodigo-card cohort-detail-panel mb-4" data-elevation="1">
             <div class="kodigo-card__header">
                 <div>
@@ -436,63 +531,6 @@ $workflowActionMap = [
             </dl>
             </div>
         </section>
-
-        <?php if ($canManageStatus): ?>
-            <section class="kodigo-card cohort-detail-panel mt-4" data-elevation="1">
-                <div class="kodigo-card__header">
-                    <div>
-                        <h2 class="kodigo-card__title"><i class="bi bi-arrow-repeat"></i> Workflow de estado</h2>
-                        <p class="kodigo-card__subtitle">El estado se calcula por las fechas de inicio y fin. Aquí solo se puede cancelar o reactivar la cohorte.</p>
-                    </div>
-                </div>
-
-                <div class="kodigo-card__body">
-                <div class="mb-3 p-3 rounded border bg-light-subtle">
-                    <div class="small text-uppercase text-muted fw-semibold mb-1">Estado actual</div>
-                    <span class="kodigo-pill" data-tone="<?= htmlspecialchars($badgeTone) ?>">
-                        <span class="kodigo-pill__dot" aria-hidden="true"></span>
-                        <i class="bi <?= htmlspecialchars($badgeIcon) ?> me-1" aria-hidden="true"></i><?= htmlspecialchars($badgeLabel) ?>
-                    </span>
-                </div>
-
-                <?php if ($workflowTransitions === []): ?>
-                    <div class="alert alert-secondary mb-0" role="alert">
-                        No hay acciones de workflow disponibles para esta cohorte en su estado actual.
-                    </div>
-                <?php else: ?>
-                    <div class="d-grid gap-3">
-                        <?php foreach ($workflowTransitions as $targetStatus): ?>
-                            <?php $action = $workflowActionMap[$targetStatus] ?? null; ?>
-                            <?php if (!$action): ?>
-                                <?php continue; ?>
-                            <?php endif; ?>
-                            <form method="POST" action="/cohorts/<?= (int) $cohort['id'] ?>/status" class="border rounded p-3 bg-body-tertiary">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="target_status" value="<?= htmlspecialchars($targetStatus) ?>">
-                                <div class="d-flex flex-column gap-2">
-                                    <div>
-                                        <div class="fw-semibold"><?= htmlspecialchars($action['title']) ?></div>
-                                        <div class="small text-muted"><?= htmlspecialchars($action['description']) ?></div>
-                                    </div>
-                                    <?php if ($action['requiresReason']): ?>
-                                        <div>
-                                            <label class="form-label"><?= htmlspecialchars($action['reasonLabel']) ?></label>
-                                            <textarea name="status_reason" class="form-control" rows="2" required placeholder="<?= htmlspecialchars($action['placeholder']) ?>"></textarea>
-                                        </div>
-                                    <?php endif; ?>
-                                    <div>
-                                        <button type="submit" class="btn <?= htmlspecialchars($action['buttonClass']) ?> btn-sm">
-                                            <i class="bi <?= htmlspecialchars($action['icon']) ?> me-1"></i><?= htmlspecialchars($action['title']) ?>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-                </div>
-            </section>
-        <?php endif; ?>
     </div>
 </div>
 
@@ -510,7 +548,7 @@ $workflowActionMap = [
     <div class="kodigo-card__body">
         <div class="collapse" id="commentForm">
             <div class="cohort-comment-form">
-                <form method="POST" action="/cohorts/<?= (int) $cohort['id'] ?>/comments">
+                <form method="POST" action="/cohorts/<?= (int) $cohort['id'] ?>/comments<?= $originQuery ?>">
                     <?= csrf_field() ?>
                     <div class="row g-3">
                         <div class="col-sm-6 col-lg-3">

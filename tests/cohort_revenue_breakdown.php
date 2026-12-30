@@ -281,7 +281,7 @@ function masterRow(string $body, int $id): string
 {
     preg_match_all('/<tr>.*?<\/tr>/s', $body, $rows);
     foreach ($rows[0] as $tr) {
-        if (str_contains($tr, 'href="/cohorts/' . $id . '"')) {
+        if (str_contains($tr, 'href="/cohorts/' . $id . '?')) {
             return $tr;
         }
     }

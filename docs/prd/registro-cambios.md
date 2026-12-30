@@ -591,3 +591,15 @@ y evidencias
 - Fuentes: [Cohortes](../../app/Views/cohorts/index.php), [Plan Maestro](../../app/Views/cohorts/master.php), [exportaciones](../../app/Controllers/CohortController.php), [Dashboard](../../app/Views/dashboard/index.php), [DashboardService](../../app/Services/DashboardService.php), [estilos](../../public/assets/css/app.css), [regresión](../../tests/ui_header_actions.php).
 - Comprobación: `php tests/ui_header_actions.php` satisfactorio (SQLite en memoria, Router real), con 26 mutaciones que hacen fallar el test. Medición en Chrome a 1366×768: tarjetas de Cohortes y hasta 10 alertas visibles sin scroll.
 - Límite: el cambio de "Codigo" a "Cohort" puede romper a quien lea las exportaciones por nombre de columna (por ejemplo Power BI); las posiciones no cambian. `CohortRepository::findFirst()` se conserva porque lo usa `tests/dashboard_queries.php`, que sigue fallando como antes.
+
+### E-035
+
+- Fecha: 2026-12-29.
+- Tickets: DET-002, DET-005, DET-006.
+- Resultado: Verificado en pruebas sintéticas y en render local; falta QA manual con la aplicación real.
+- Alcance: en el detalle de cohorte, Inicio, 50 %, 75 % y Fin muestran su estado (alcanzado, próximo con los días que faltan, pendiente) según `CohortStatus::today()`, con una barra de avance encima (`trainingProgress`). Sin fechas: hitos en gris con "Sin fechas" y sin barra. Cancelada: solo las fechas, con una nota. "Límite de admisión" sigue como fecha de referencia sin estado. "Workflow de estado" pasa a ser el primer bloque de la columna derecha, sin cambios de botones ni permisos. "Regresar" y el breadcrumb vuelven a la vista de origen con sus filtros.
+- Origen: viaja como `?from=<clave>&back[<filtro>]=<valor>`. `CohortService::ORIGINS` es la lista cerrada de vistas, con su ruta, permiso y filtros; un origen ausente, desconocido o sin permiso cae en `/cohorts`. Los filtros van dentro de `back` porque el formulario de edición tiene campos con los mismos nombres. Se conserva al editar, guardar, comentar, cambiar el estado y cuando se rechaza una eliminación.
+- Arreglo incluido: el timeline usaba la fecha UTC del servidor, que desde las 18:00 de El Salvador ya es la del día siguiente.
+- Fuentes: [CohortStatus](../../app/Services/CohortStatus.php), [CohortService](../../app/Services/CohortService.php), [detalle](../../app/Views/cohorts/show.php), [edición](../../app/Views/cohorts/edit.php), [CohortController](../../app/Controllers/CohortController.php), [CommentController](../../app/Controllers/CommentController.php), [estilos](../../public/assets/css/app.css), [regresión](../../tests/ui_cohort_detail.php).
+- Comprobación: `php tests/ui_cohort_detail.php` satisfactorio (SQLite en memoria, Router real), con 16 mutaciones que hacen fallar el test. Medición en Chrome a 360, 768, 992, 1200 y 1366 px: sin desborde horizontal.
+- Límite: a 1366×768 el bloque de workflow y el estado actual se ven sin scroll, pero el botón "Cancelar cohorte" queda unos 100 px más abajo; por debajo de 1200 px las columnas se apilan y el bloque queda tras la columna izquierda. Finanzas no enlaza al detalle. Los filtros de Alertas son solo del navegador y no se conservan.

@@ -633,6 +633,7 @@ class CohortController extends Controller
             'activePage'      => 'cohorts',
             'cohort'          => $cohort,
             'comments'        => $comments,
+            'origin'          => CohortService::origin($_GET),
             'canEdit'         => Auth::canEditCohort(),
             'canDelete'       => Auth::canDeleteCohort(),
             'canManageStatus' => Auth::canManageCohortStatus(),
@@ -665,6 +666,7 @@ class CohortController extends Controller
             'pageTitle'       => 'Editar: ' . $cohort['name'],
             'activePage'      => 'cohorts',
             'cohort'          => $cohort,
+            'origin'          => CohortService::origin($_GET),
             'editableFields'  => Auth::getEditableCohortFields(),
             'isAdmin'         => Auth::isAdmin(),
             'scripts'         => [
@@ -722,10 +724,10 @@ class CohortController extends Controller
         try {
             $this->cohortService->updateCohortPartial((int) $id, $filteredData);
             Auth::flash('success', 'Cohorte actualizada.');
-            $this->redirect('/cohorts/' . $id);
+            $this->redirect('/cohorts/' . $id . CohortService::origin($_GET)['query']);
         } catch (\InvalidArgumentException $e) {
             Auth::flash('error', $e->getMessage());
-            $this->redirect('/cohorts/' . $id . '/edit');
+            $this->redirect('/cohorts/' . $id . '/edit' . CohortService::origin($_GET)['query']);
         }
     }
 
@@ -752,7 +754,7 @@ class CohortController extends Controller
         // DATA-001: In progress / Completed (derived from dates) cannot be deleted.
         if (!in_array($cohort['effective_status'], CohortStatus::DELETABLE, true)) {
             Auth::flash('error', 'No se pueden eliminar cohortes en estado En progreso o Completado.');
-            $this->redirect('/cohorts/' . $id);
+            $this->redirect('/cohorts/' . $id . CohortService::origin($_GET)['query']);
             return;
         }
 
@@ -769,7 +771,7 @@ class CohortController extends Controller
             $this->redirect('/cohorts');
         } catch (\InvalidArgumentException $e) {
             Auth::flash('error', $e->getMessage());
-            $this->redirect('/cohorts/' . $id);
+            $this->redirect('/cohorts/' . $id . CohortService::origin($_GET)['query']);
         }
     }
 
@@ -797,7 +799,7 @@ class CohortController extends Controller
             Auth::flash('error', $e->getMessage());
         }
 
-        $this->redirect('/cohorts/' . $id);
+        $this->redirect('/cohorts/' . $id . CohortService::origin($_GET)['query']);
     }
 
     // ─── Private helpers ─────────────────────────────────

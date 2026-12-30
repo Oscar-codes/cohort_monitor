@@ -159,7 +159,7 @@ function parseMaster(string $html): array
     $rows = [];
     $tbody = explode('<tbody>', $html, 2)[1] ?? '';
     foreach (array_slice(explode('<tr>', explode('</tbody>', $tbody, 2)[0]), 1) as $tr) {
-        preg_match('#<a href="/cohorts/\d+"[^>]*>\s*([A-Z_0-9]+)\s*</a>#', $tr, $code);
+        preg_match('#<a href="/cohorts/\d+\?[^"]*"[^>]*>\s*([A-Z_0-9]+)\s*</a>#', $tr, $code);
         preg_match_all('#kodigo-pill__dot" aria-hidden="true"></span>([^<]+)</span>#', $tr, $pills);
         $states = array_values(array_filter($pills[1], static fn(string $p): bool => isset($labels[$p])));
         check(isset($code[1]) && count($states) === 1, 'Plan Maestro row without code or Estado: ' . substr(strip_tags($tr), 0, 200));
