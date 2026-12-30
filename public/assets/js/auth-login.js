@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
-            button.setAttribute('aria-label', show ? 'Ocultar contrasena' : 'Mostrar contrasena');
+            button.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
         });
     });
 });

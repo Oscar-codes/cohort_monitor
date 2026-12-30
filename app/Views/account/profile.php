@@ -79,7 +79,7 @@ $createdAt = $userCreatedAt !== '' ? date('d/m/Y', strtotime($userCreatedAt)) : 
     <article class="account-summary-card">
         <span class="account-summary-card__icon is-success"><i class="bi bi-clock-history"></i></span>
         <div>
-            <p>Ultimo acceso</p>
+            <p>Último acceso</p>
             <strong><?= htmlspecialchars($lastLogin) ?></strong>
             <small>Actividad reciente</small>
         </div>
@@ -134,7 +134,7 @@ $createdAt = $userCreatedAt !== '' ? date('d/m/Y', strtotime($userCreatedAt)) : 
         <section class="kodigo-card account-form-panel mb-4" data-elevation="1">
             <div class="kodigo-card__header">
                 <div>
-                    <h2 class="kodigo-card__title"><i class="bi bi-person"></i> Informacion del perfil</h2>
+                    <h2 class="kodigo-card__title"><i class="bi bi-person"></i> Información del perfil</h2>
                     <p class="kodigo-card__subtitle">Actualiza tus datos visibles y correo de contacto.</p>
                 </div>
             </div>
@@ -150,7 +150,7 @@ $createdAt = $userCreatedAt !== '' ? date('d/m/Y', strtotime($userCreatedAt)) : 
                     <div class="col-md-6">
                         <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
                         <input type="email" class="form-control" id="email" name="email" required value="<?= htmlspecialchars($userEmail) ?>">
-                        <div class="invalid-feedback">Ingresa un email valido.</div>
+                        <div class="invalid-feedback">Ingresa un email válido.</div>
                     </div>
                     <div class="col-12">
                         <label for="full_name" class="form-label">Nombre completo <span class="text-danger">*</span></label>
@@ -171,47 +171,48 @@ $createdAt = $userCreatedAt !== '' ? date('d/m/Y', strtotime($userCreatedAt)) : 
             <div class="kodigo-card__header">
                 <div>
                     <h2 class="kodigo-card__title"><i class="bi bi-lock"></i> Seguridad</h2>
-                    <p class="kodigo-card__subtitle">Cambia tu contrasena usando una clave de al menos 8 caracteres.</p>
+                    <p class="kodigo-card__subtitle">Cambia tu contraseña usando una clave de al menos 8 caracteres.</p>
                 </div>
             </div>
-            <form method="POST" action="/account/password" class="needs-validation" novalidate>
+            <div class="kodigo-card__body">
+                <form method="POST" action="/account/password" class="needs-validation" novalidate>
                     <?= csrf_field() ?>
                 <div class="row g-3">
                     <div class="col-12">
-                        <label for="current_password" class="form-label">Contrasena actual <span class="text-danger">*</span></label>
+                        <label for="current_password" class="form-label">Contraseña actual <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <input type="password" class="form-control" id="current_password" name="current_password" required autocomplete="current-password">
-                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#current_password" aria-label="Mostrar contrasena actual">
+                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#current_password" aria-label="Mostrar contraseña actual">
                                 <i class="bi bi-eye"></i>
                             </button>
-                            <div class="invalid-feedback">Ingresa tu contrasena actual.</div>
+                            <div class="invalid-feedback">Ingresa tu contraseña actual.</div>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <label for="new_password" class="form-label">Nueva contrasena <span class="text-danger">*</span></label>
+                        <label for="new_password" class="form-label">Nueva contraseña <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <input type="password" class="form-control" id="new_password" name="new_password" required minlength="8" autocomplete="new-password">
-                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#new_password" aria-label="Mostrar nueva contrasena">
+                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#new_password" aria-label="Mostrar nueva contraseña">
                                 <i class="bi bi-eye"></i>
                             </button>
-                            <div class="invalid-feedback">La contrasena debe tener al menos 8 caracteres.</div>
+                            <div class="invalid-feedback">La contraseña debe tener al menos 8 caracteres.</div>
                         </div>
-                        <div class="form-text">Minimo 8 caracteres.</div>
+                        <div class="form-text">Mínimo 8 caracteres.</div>
                     </div>
                     <div class="col-md-6">
-                        <label for="confirm_password" class="form-label">Confirmar contrasena <span class="text-danger">*</span></label>
+                        <label for="confirm_password" class="form-label">Confirmar contraseña <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <input type="password" class="form-control" id="confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password">
-                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#confirm_password" aria-label="Mostrar confirmacion de contrasena">
+                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#confirm_password" aria-label="Mostrar confirmación de contraseña">
                                 <i class="bi bi-eye"></i>
                             </button>
-                            <div class="invalid-feedback">Confirma la nueva contrasena.</div>
+                            <div class="invalid-feedback">Confirma la nueva contraseña.</div>
                         </div>
                     </div>
                 </div>
-<div class="account-form-actions">
+                <div class="account-form-actions">
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-shield-lock me-1"></i> Cambiar contrasena
+                        <i class="bi bi-shield-lock me-1"></i> Cambiar contraseña
                     </button>
                 </div>
             </form>

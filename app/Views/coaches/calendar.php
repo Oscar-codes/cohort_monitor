@@ -121,7 +121,7 @@ $phaseBarColors = [
             Calendario operativo
         </span>
         <h1>Coaches activos</h1>
-        <p>Seguimiento de carga, avance y cohortes proximas a cierre.</p>
+        <p>Seguimiento de carga, avance y cohortes próximas a cierre.</p>
     </div>
     <div class="coach-calendar-hero__actions">
         <div class="btn-group" role="group" aria-label="Cambiar vista">
@@ -302,7 +302,7 @@ $phaseBarColors = [
                                data-style-background="<?= $barBg ?>"
                                data-bs-toggle="tooltip"
                                data-bs-html="true"
-                               title="<strong><?= htmlspecialchars($ce['cohort_code']) ?></strong><br><?= htmlspecialchars($ce['name']) ?><br><?= htmlspecialchars(coachCalendarDate($ce['start_date'])) ?> - <?= htmlspecialchars(coachCalendarDate($ce['end_date'])) ?><br>Progreso: <?= $fillPct ?>% - <?= (int) $ce['days_remaining'] ?> dias restantes">
+                               title="<strong><?= htmlspecialchars($ce['cohort_code']) ?></strong><br><?= htmlspecialchars($ce['name']) ?><br><?= htmlspecialchars(coachCalendarDate($ce['start_date'])) ?> - <?= htmlspecialchars(coachCalendarDate($ce['end_date'])) ?><br>Progreso: <?= $fillPct ?>% - <?= (int) $ce['days_remaining'] ?> días restantes">
                                 <span class="coach-gantt-bar-fill" data-style-width="<?= $fillPct ?>%"></span>
                                 <span class="gantt-bar-label"><?= htmlspecialchars($ce['cohort_code']) ?> - <?= $fillPct ?>%</span>
                             </a>
@@ -355,7 +355,7 @@ $phaseBarColors = [
                             <th class="d-none d-md-table-cell text-center">Restante</th>
                             <th>Fase</th>
                             <th class="d-none d-xl-table-cell">Horario</th>
-                            <th class="text-end">Accion</th>
+                            <th class="text-end">Acción</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -426,7 +426,7 @@ $phaseBarColors = [
                         <div class="coach-mobile-card__meta">
                             <span><i class="bi bi-calendar-event"></i><?= htmlspecialchars(coachCalendarDate($ce['start_date'])) ?> - <?= htmlspecialchars(coachCalendarDate($ce['end_date'])) ?></span>
                             <span><i class="bi bi-clock"></i><?= htmlspecialchars($ce['assigned_class_schedule'] ?? 'Sin horario') ?></span>
-                            <span><i class="bi bi-hourglass-split"></i><?= (int) $ce['days_remaining'] ?> dias restantes</span>
+                            <span><i class="bi bi-hourglass-split"></i><?= (int) $ce['days_remaining'] ?> días restantes</span>
                         </div>
                         <div class="coach-mobile-card__progress">
                             <strong><?= (int) $ce['pct_completion'] ?>%</strong>

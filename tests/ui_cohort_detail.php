@@ -61,6 +61,8 @@ const MUTANTS = [
         'acepta parámetros que no son filtros', 'DET-006 origen inválido'],
     'k' => [SERVICE, " || !Auth::canAccess(self::ORIGINS[\$from]['section'])", '',
         'regresa a una vista sin permiso', 'DET-006 permiso'],
+    'q' => [SERVICE, ", 'hidden' => true]", ']',
+        'regresa a Reportes, que está oculto', 'DET-006 origen inválido'],
     'l' => [SERVICE, "['path'] . (\$back === [] ? '' : '?' . http_build_query(\$back))", "['path']",
         '«Regresar» pierde los filtros', 'DET-006 regreso'],
     'm' => ['app/Views/cohorts/master.php', "originQuery('plan-maestro', \$activeFilters)", "originQuery('plan-maestro')",
@@ -298,7 +300,6 @@ function checkViews(string $root): void
         'Dashboard'           => ['dashboard', 'Dashboard', '/', ['year' => $year], null, 2],
         'Alertas'             => ['alertas', 'Alertas', '/alerts', [], LATE, 3],
         'Coaches'             => ['coaches', 'Coaches', '/coaches', ['coach' => COACH, 'bootcamp_type' => 'Data'], null, 4],
-        'Reportes'            => ['reportes', 'Reportes', '/reports', ['area' => 'academic', 'date_from' => '2026-01-01', 'date_to' => '2026-12-31'], LATE, 2],
         'Marketing'           => ['marketing', 'Marketing', '/marketing', $list, LATE, 1],
     ];
     foreach ($views as $name => [, , $path, $filters, $now]) {
@@ -340,6 +341,7 @@ function checkOrigin(string $root): void
         'arreglo'         => '?from[]=plan-maestro',
         'mayúsculas'      => '?from=PLAN-MAESTRO',
         'desconocido'     => '?from=finanzas&back[search]=Laura',
+        'vista oculta'    => '?from=reportes&back[area]=academic', // GLB-001
     ];
     foreach ($invalid as $name => $query) {
         $requests["inválido {$name}"] = req('/cohorts/' . MAIN . $query, 'admin', LATE);
@@ -479,7 +481,7 @@ foreach ($report as $name => $output) {
 }
 
 echo implode("\n", $report), "\n";
-echo 'PASS: DET-002/005/006 — milestones on 12 frozen days (before / same / after), no dates, cancelled; workflow on top; way back from 10 views with filters, 9 invalid origins, origin kept on edit, save, comment, status and delete, ' . count(MUTANTS) . " mutants killed (synthetic SQLite).\n";
+echo 'PASS: DET-002/005/006 — milestones on 12 frozen days (before / same / after), no dates, cancelled; workflow on top; way back from 9 views with filters, 10 invalid origins, origin kept on edit, save, comment, status and delete, ' . count(MUTANTS) . " mutants killed (synthetic SQLite).\n";
 
 // ═════════════════════════════════════════════════════════════════════════
 //  Child process: each request against a fresh in-memory database.
@@ -520,7 +522,7 @@ function bootDatabase(string $role): PDO
         status TEXT, notes TEXT, risk_notes TEXT, updated_by INTEGER, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE cohort_marketing_info (cohort_id INTEGER PRIMARY KEY, campaign_status TEXT DEFAULT 'Active');
     CREATE TABLE audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, action TEXT, entity_type TEXT,
-        entity_id INTEGER, old_values TEXT, new_values TEXT, ip_address TEXT, created_at TEXT);");
+        entity_id INTEGER, entity_key TEXT, old_values TEXT, new_values TEXT, ip_address TEXT, created_at TEXT);");
     $insert = $pdo->prepare("INSERT INTO cohorts (id, cohort_code, name, start_date, end_date, training_status, total_admission_target,
         b2b_admission_target, b2c_admission_target, bootcamp_type, related_project, assigned_coach, area, assigned_class_schedule)
         VALUES (?, ?, ?, ?, ?, ?, 20, 10, 10, 'Data', ?, ?, 'academic', 'L-V 18:00')");
@@ -595,11 +597,14 @@ function runBatch(array $specs): void
         $GLOBALS['uiHeaders'] = [];
         $pdo = bootDatabase($spec['role']);
         App\Services\CohortStatus::freezeNow($spec['now']);
-        // Synthetic authenticated session; authentication itself is outside this test.
+        // Synthetic session (role '' = guest); authentication itself is outside this test.
         $_SESSION = [
             'user' => ['id' => 1, 'username' => 'probe', 'full_name' => 'Ñandú Peña', 'email' => 'probe@example.test', 'role' => $spec['role']],
             App\Core\Csrf::SESSION_KEY => 'test-csrf',
         ];
+        if ($spec['role'] === '') {
+            unset($_SESSION['user']);
+        }
         $_SERVER['REQUEST_METHOD'] = $spec['post'] === [] ? 'GET' : 'POST';
         $_SERVER['REQUEST_URI'] = $spec['path'];
         $_SERVER['REMOTE_ADDR'] = '203.0.113.9';

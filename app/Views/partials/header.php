@@ -17,7 +17,7 @@
         <div class="header-left">
             <button type="button" class="btn btn-link text-dark d-lg-none me-2 p-0"
                     data-bs-toggle="offcanvas" data-bs-target="#sidebar"
-                    aria-controls="sidebar" aria-label="Abrir menu">
+                    aria-controls="sidebar" aria-label="Abrir menú">
                 <i class="bi bi-list fs-4"></i>
             </button>
 
@@ -85,21 +85,22 @@
                             Mi cuenta
                         </a>
                     </li>
-                    <?php if (Auth::canAccess('reports')): ?>
+                    <?php /* GLB-001: Reportes oculto; se retomará después.
+                    if (Auth::canAccess('reports')): ?>
                     <li>
                         <a class="dropdown-item d-flex align-items-center" href="/reports">
                             <i class="bi bi-bar-chart me-2"></i>
                             Reportes
                         </a>
                     </li>
-                    <?php endif; ?>
+                    <?php endif; */ ?>
                     <li><hr class="dropdown-divider"></li>
                     <li>
 <form method="POST" action="/logout" class="m-0">
                             <?= csrf_field() ?>
                             <button type="submit" class="dropdown-item d-flex align-items-center text-danger border-0 bg-transparent w-100 text-start">
                                 <i class="bi bi-box-arrow-right me-2"></i>
-                                Cerrar sesion
+                                Cerrar sesión
                             </button>
                         </form>
                     </li>

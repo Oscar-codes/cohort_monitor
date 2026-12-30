@@ -37,11 +37,11 @@ const ROLES = [
 /** Views per role (all of them render the top bar). */
 const VIEWS = [
     'admin'          => ['/', '/cohorts', '/cohorts/master', '/cohorts/finance', '/cohorts/create', '/cohorts/import', '/cohorts/1',
-                         '/cohorts/1/edit', '/alerts', '/coaches', '/reports', '/users', '/users/create', '/admin/audit-log', '/account'],
-    'admissions_b2b' => ['/cohorts', '/cohorts/1', '/alerts', '/coaches', '/reports', '/account'],
+                         '/cohorts/1/edit', '/alerts', '/coaches', '/users', '/users/create', '/admin/audit-log', '/account'],
+    'admissions_b2b' => ['/cohorts', '/cohorts/1', '/alerts', '/coaches', '/account'],
     'admissions_b2c' => ['/cohorts', '/account'],
     'finance'        => ['/cohorts/master', '/cohorts/finance', '/account'],
-    'marketing'      => ['/cohorts/master', '/reports', '/account'],
+    'marketing'      => ['/cohorts/master', '/account'],
 ];
 /** Mutants run the same checks on the views they can affect and one filter set, to stay fast. */
 const MUTANT_VIEWS = [

@@ -92,7 +92,7 @@ if (!function_exists('reportDate')) {
             <i class="bi bi-bar-chart-line"></i>
             Reportes ejecutivos
         </span>
-        <h1>Analisis de cohortes</h1>
+        <h1>Análisis de cohortes</h1>
         <p>Filtra, revisa riesgos y exporta datos operativos para seguimiento ejecutivo.</p>
     </div>
     <div class="reports-hero__actions">
@@ -112,7 +112,7 @@ if (!function_exists('reportDate')) {
     <div class="kodigo-card__header">
         <div>
             <h2 class="kodigo-card__title"><i class="bi bi-funnel"></i> Filtros</h2>
-            <p class="kodigo-card__subtitle">Usa area y rango de fechas para construir el reporte exportable.</p>
+            <p class="kodigo-card__subtitle">Usa área y rango de fechas para construir el reporte exportable.</p>
         </div>
         <?php if ($activeFilterCount > 0): ?>
             <span class="kodigo-pill" data-tone="info"><span class="kodigo-pill__dot" aria-hidden="true"></span><?= (int) $activeFilterCount ?> activo<?= $activeFilterCount > 1 ? 's' : '' ?></span>
@@ -121,7 +121,7 @@ if (!function_exists('reportDate')) {
     <div class="kodigo-card__body">
         <form method="GET" action="/reports" id="filterForm" class="row g-3 align-items-end">
         <div class="col-sm-6 col-lg-3">
-            <label for="area" class="form-label">Area</label>
+            <label for="area" class="form-label">Área</label>
             <select class="form-select" name="area" id="area">
                 <option value="all" <?= empty($filters['area']) ? 'selected' : '' ?>>Todas las areas</option>
                 <?php foreach ($areaLabels as $key => $label): ?>
@@ -173,13 +173,13 @@ if (!function_exists('reportDate')) {
         <div>
             <p>En riesgo</p>
             <strong><?= $totalRisk ?></strong>
-            <small>Requieren revision</small>
+            <small>Requieren revisión</small>
         </div>
     </article>
     <article class="reports-kpi">
         <span class="reports-kpi__icon is-info"><i class="bi bi-download"></i></span>
         <div>
-            <p>Exportacion</p>
+            <p>Exportación</p>
             <strong>Excel/PDF</strong>
             <small>Con filtros actuales</small>
         </div>
@@ -191,8 +191,8 @@ if (!function_exists('reportDate')) {
         <section class="kodigo-card reports-area-panel h-100" data-elevation="1">
             <div class="kodigo-card__header">
                 <div>
-                    <h2 class="kodigo-card__title"><i class="bi bi-grid-3x3-gap"></i> Resumen por area</h2>
-                    <p class="kodigo-card__subtitle">Distribucion de resultados por responsabilidad operativa.</p>
+                    <h2 class="kodigo-card__title"><i class="bi bi-grid-3x3-gap"></i> Resumen por área</h2>
+                    <p class="kodigo-card__subtitle">Distribución de resultados por responsabilidad operativa.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">
@@ -256,7 +256,7 @@ if (!function_exists('reportDate')) {
     <div class="kodigo-card__header">
         <div>
             <h2 class="kodigo-card__title"><i class="bi bi-table"></i> Detalle de cohortes</h2>
-            <p class="kodigo-card__subtitle"><?= $totalCohorts ?> resultado<?= $totalCohorts !== 1 ? 's' : '' ?> disponibles para exportacion.</p>
+            <p class="kodigo-card__subtitle"><?= $totalCohorts ?> resultado<?= $totalCohorts !== 1 ? 's' : '' ?> disponibles para exportación.</p>
         </div>
     </div>
     <div class="kodigo-card__body">
@@ -266,8 +266,8 @@ if (!function_exists('reportDate')) {
                 <thead>
                     <tr>
                         <th>Nombre</th>
-                        <th class="text-center">Codigo</th>
-                        <th class="text-center d-none d-md-table-cell">Area</th>
+                        <th class="text-center">Código</th>
+                        <th class="text-center d-none d-md-table-cell">Área</th>
                         <th class="text-center">Estado</th>
                         <th class="text-center d-none d-md-table-cell">Inicio</th>
                         <th class="text-center d-none d-lg-table-cell">Fin</th>
@@ -290,7 +290,7 @@ if (!function_exists('reportDate')) {
                                         <?= htmlspecialchars($areaLabels[$c['area']] ?? $c['area']) ?>
                                     </span>
                                 <?php else: ?>
-                                    <span class="text-muted">Sin area</span>
+                                    <span class="text-muted">Sin área</span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-center">
@@ -328,7 +328,7 @@ if (!function_exists('reportDate')) {
                         </span>
                     </div>
                     <div class="reports-mobile-card__meta">
-                        <span><i class="bi bi-grid"></i><?= htmlspecialchars($areaLabels[$c['area'] ?? ''] ?? 'Sin area') ?></span>
+                        <span><i class="bi bi-grid"></i><?= htmlspecialchars($areaLabels[$c['area'] ?? ''] ?? 'Sin área') ?></span>
                         <span><i class="bi bi-calendar-event"></i><?= htmlspecialchars(reportDate($c['start_date'] ?? null)) ?> - <?= htmlspecialchars(reportDate($c['end_date'] ?? null)) ?></span>
                         <span><i class="bi bi-exclamation-triangle"></i><?= ($c['at_risk'] ?? 0) ? 'En riesgo' : 'Sin riesgo' ?></span>
                     </div>

@@ -39,7 +39,7 @@ $roleLabels = [
     <div>
         <span class="dashboard-hero__eyebrow">
             <i class="bi bi-person-gear"></i>
-            Administracion
+            Administración
         </span>
         <h1 class="form-page-hero__title">Editar usuario</h1>
         <p class="form-page-hero__copy"><?= htmlspecialchars($userFullName) ?> - <?= htmlspecialchars($roleLabels[$userRole] ?? $userRole) ?></p>
@@ -54,7 +54,7 @@ $roleLabels = [
         <section class="kodigo-card form-workbench" data-elevation="1">
             <div class="form-workbench__header">
                 <div>
-                    <h3><i class="bi bi-person-gear"></i> Configuracion de usuario</h3>
+                    <h3><i class="bi bi-person-gear"></i> Configuración de usuario</h3>
                     <p>Actualiza identidad, rol, estado y credenciales cuando sea necesario.</p>
                 </div>
             </div>
@@ -76,7 +76,7 @@ $roleLabels = [
                             <div class="col-md-6">
                                 <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
                                 <input type="email" class="form-control" id="email" name="email" required value="<?= htmlspecialchars($userEmail) ?>" autocomplete="email">
-                                <div class="invalid-feedback">Ingresa un email valido.</div>
+                                <div class="invalid-feedback">Ingresa un email válido.</div>
                             </div>
                             <div class="col-12">
                                 <label for="full_name" class="form-label">Nombre completo <span class="text-danger">*</span></label>
@@ -115,14 +115,14 @@ $roleLabels = [
                         <div class="form-section-title">
                             <i class="bi bi-lock"></i> Seguridad
                         </div>
-                        <label for="password" class="form-label">Nueva contrasena</label>
+                        <label for="password" class="form-label">Nueva contraseña</label>
                         <div class="input-group">
                             <input type="password" class="form-control" id="password" name="password" minlength="6" autocomplete="new-password">
-                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#password" aria-label="Mostrar nueva contrasena">
+                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#password" aria-label="Mostrar nueva contraseña">
                                 <i class="bi bi-eye"></i>
                             </button>
                         </div>
-                        <div class="form-text">Dejar vacio para mantener la contrasena actual.</div>
+                        <div class="form-text">Dejar vacío para mantener la contraseña actual.</div>
                     </div>
 
                     <div class="d-flex flex-column flex-sm-row gap-2 pt-3 border-top">

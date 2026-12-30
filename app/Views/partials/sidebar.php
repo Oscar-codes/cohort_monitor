@@ -33,7 +33,7 @@
             <?php endif; ?>
 
             <?php if (Auth::canAccess('cohorts') || Auth::canAccess('cohorts_master') || Auth::canAccess('import') || Auth::canAccess('marketing') || Auth::canAccess('alerts') || Auth::canAccess('coaches')): ?>
-            <li class="nav-section-label"><span>Operacion</span></li>
+            <li class="nav-section-label"><span>Operación</span></li>
             <?php endif; ?>
             <?php if (Auth::canAccess('cohorts')): ?>
             <li class="nav-item">
@@ -90,17 +90,18 @@
             </li>
             <?php endif; ?>
 
-            <?php if (Auth::canAccess('reports') || Auth::canAccess('cohorts_finance')): ?>
-            <li class="nav-section-label"><span>Analitica</span></li>
+            <?php if (Auth::canAccess('cohorts_finance')): ?>
+            <li class="nav-section-label"><span>Analítica</span></li>
             <?php endif; ?>
-            <?php if (Auth::canAccess('reports')): ?>
+            <?php /* GLB-001: Reportes oculto; se retomará después.
+            if (Auth::canAccess('reports')): ?>
             <li class="nav-item">
                 <a href="/reports" class="nav-link <?= $active('reports') ?>" aria-current="<?= $current('reports') ?>" data-bs-toggle="tooltip" data-bs-placement="right" title="Reportes">
                     <i class="bi bi-bar-chart"></i>
                     <span>Reportes</span>
                 </a>
             </li>
-            <?php endif; ?>
+            <?php endif; */ ?>
             <?php if (Auth::canAccess('cohorts_finance')): ?>
             <li class="nav-item">
                 <a href="/cohorts/finance" class="nav-link <?= $active('cohorts-finance') ?>" aria-current="<?= $current('cohorts-finance') ?>" data-bs-toggle="tooltip" data-bs-placement="right" title="Finanzas Cohort Plan">
@@ -111,7 +112,7 @@
             <?php endif; ?>
 
             <?php if (Auth::isAdmin()): ?>
-            <li class="nav-section-label"><span>Administracion</span></li>
+            <li class="nav-section-label"><span>Administración</span></li>
             <li class="nav-item">
                 <a href="/users" class="nav-link <?= $active('users') ?>" aria-current="<?= $current('users') ?>" data-bs-toggle="tooltip" data-bs-placement="right" title="Usuarios">
                     <i class="bi bi-person-gear"></i>
@@ -119,9 +120,9 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="/admin/audit-log" class="nav-link <?= $active('admin-audit-log') ?>" aria-current="<?= $current('admin-audit-log') ?>" data-bs-toggle="tooltip" data-bs-placement="right" title="Bitacora de auditoria">
+                <a href="/admin/audit-log" class="nav-link <?= $active('admin-audit-log') ?>" aria-current="<?= $current('admin-audit-log') ?>" data-bs-toggle="tooltip" data-bs-placement="right" title="Bitácora de auditoría">
                     <i class="bi bi-journal-text"></i>
-                    <span>Bitacora</span>
+                    <span>Bitácora</span>
                 </a>
             </li>
             <li class="nav-item">
@@ -140,7 +141,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="#" class="nav-link disabled" data-bs-toggle="tooltip" data-bs-placement="right" title="Proximamente">
+                <a href="#" class="nav-link disabled" data-bs-toggle="tooltip" data-bs-placement="right" title="Próximamente">
                     <i class="bi bi-person-lines-fill"></i>
                     <span>Estudiantes</span>
                     <span class="badge-soon">Pronto</span>
@@ -156,7 +157,7 @@
         </div>
     </div>
 
-    <button type="button" class="sidebar-collapse-btn d-none d-lg-flex" id="sidebarCollapseBtn" aria-label="Colapsar menu">
+    <button type="button" class="sidebar-collapse-btn d-none d-lg-flex" id="sidebarCollapseBtn" aria-label="Colapsar menú">
         <i class="bi bi-chevron-left"></i>
     </button>
 </nav>

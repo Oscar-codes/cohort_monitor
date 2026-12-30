@@ -19,10 +19,10 @@
     <div>
         <span class="dashboard-hero__eyebrow">
             <i class="bi bi-person-plus"></i>
-            Administracion
+            Administración
         </span>
         <h1 class="form-page-hero__title">Nuevo usuario</h1>
-        <p class="form-page-hero__copy">Crea una cuenta con rol, estado inicial y contrasena temporal.</p>
+        <p class="form-page-hero__copy">Crea una cuenta con rol, estado inicial y contraseña temporal.</p>
     </div>
     <a href="/users" class="btn btn-outline-light btn-sm">
         <i class="bi bi-arrow-left me-1"></i> Volver
@@ -35,7 +35,7 @@
             <div class="form-workbench__header">
                 <div>
                     <h3><i class="bi bi-person-gear"></i> Datos de acceso</h3>
-                    <p>Completa la informacion requerida para habilitar la cuenta.</p>
+                    <p>Completa la información requerida para habilitar la cuenta.</p>
                 </div>
             </div>
             <div class="form-workbench__body">
@@ -54,7 +54,7 @@
                             <div class="col-md-6">
                                 <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
                                 <input type="email" class="form-control" id="email" name="email" required autocomplete="email">
-                                <div class="invalid-feedback">Ingresa un email valido.</div>
+                                <div class="invalid-feedback">Ingresa un email válido.</div>
                             </div>
                             <div class="col-12">
                                 <label for="full_name" class="form-label">Nombre completo <span class="text-danger">*</span></label>
@@ -93,15 +93,15 @@
                         <div class="form-section-title">
                             <i class="bi bi-lock"></i> Seguridad
                         </div>
-                        <label for="password" class="form-label">Contrasena <span class="text-danger">*</span></label>
+                        <label for="password" class="form-label">Contraseña <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <input type="password" class="form-control" id="password" name="password" required minlength="6" autocomplete="new-password">
-                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#password" aria-label="Mostrar contrasena">
+                            <button class="btn btn-outline-secondary" type="button" data-password-toggle="#password" aria-label="Mostrar contraseña">
                                 <i class="bi bi-eye"></i>
                             </button>
-                            <div class="invalid-feedback">La contrasena debe tener al menos 6 caracteres.</div>
+                            <div class="invalid-feedback">La contraseña debe tener al menos 6 caracteres.</div>
                         </div>
-                        <div class="form-text">Minimo 6 caracteres.</div>
+                        <div class="form-text">Mínimo 6 caracteres.</div>
                     </div>
 
                     <div class="d-flex flex-column flex-sm-row gap-2 pt-3 border-top">

@@ -223,7 +223,7 @@
             series: [
                 { name: 'Meta', data: targetExtended },
                 { name: 'Actual', data: actualExtended },
-                { name: 'Proyeccion', data: forecastSeries }
+                { name: 'Proyección', data: forecastSeries }
             ],
             colors: [palette.warning, palette.success, palette.primary],
             stroke: {

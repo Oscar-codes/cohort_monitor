@@ -140,9 +140,9 @@ const App = (() => {
                     return;
                 }
 
-                const message = form.dataset.confirm || 'Confirmar accion';
+                const message = form.dataset.confirm || 'Confirmar acción';
                 const tone = form.dataset.confirmTone || 'warning';
-                const title = form.dataset.confirmTitle || 'Confirmar accion';
+                const title = form.dataset.confirmTitle || 'Confirmar acción';
                 const confirmText = form.dataset.confirmButton || 'Si, continuar';
                 const icon = tone === 'danger' ? 'warning' : 'question';
                 // Typed confirmation (COH-009): the user must re-type this code;

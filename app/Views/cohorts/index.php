@@ -319,7 +319,7 @@ foreach ($statusConfig as $statusKey => $cfg) {
     <div>
         <div class="dashboard-eyebrow">
             <i class="bi bi-people"></i>
-            Operacion academica
+            Operación académica
         </div>
         <h2 class="cohorts-hero__title">Cohortes</h2>
         <p class="cohorts-hero__copy">Gestiona cohortes con filtros combinables, vista timeline y acciones por rol.</p>
@@ -382,7 +382,7 @@ $statusCardTone = [
     <div class="kodigo-card__header">
         <div>
             <h3 class="kodigo-card__title"><i class="bi bi-funnel text-primary"></i> Filtros</h3>
-            <p class="kodigo-card__subtitle">Combina busqueda, fechas, tipo, proyecto, población y estado.</p>
+            <p class="kodigo-card__subtitle">Combina búsqueda, fechas, tipo, proyecto, población y estado.</p>
         </div>
     </div>
     <div class="kodigo-card__body">
@@ -393,12 +393,12 @@ $statusCardTone = [
                 <?php endif; ?>
             <?php endforeach; ?>
             <div class="col-12 col-xl-4">
-                <label for="search" class="form-label">Busqueda</label>
+                <label for="search" class="form-label">Búsqueda</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
                     <input type="search" class="form-control" id="search" name="search"
                            value="<?= htmlspecialchars($filters['search'] ?? '') ?>"
-                           placeholder="Codigo, nombre, coach o proyecto">
+                           placeholder="Código, nombre, coach o proyecto">
                 </div>
             </div>
 
@@ -516,7 +516,7 @@ $statusCardTone = [
                                     <th class="d-none d-lg-table-cell">Fechas</th>
                                     <th class="d-none d-xl-table-cell">Coach</th>
                                     <th class="d-none d-xl-table-cell">Horario</th>
-                                    <th class="d-none d-xl-table-cell">Dias</th>
+                                    <th class="d-none d-xl-table-cell">Días</th>
                                     <th class="d-none d-xl-table-cell text-center">Inscritos B2B/B2C</th>
                                     <th class="d-none d-lg-table-cell text-center">Población</th>
                                     <th class="text-end cohort-col-actions">Acciones</th>
@@ -554,15 +554,15 @@ $statusCardTone = [
 <div id="view-gantt" class="d-none">
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h6 class="mb-0"><i class="bi bi-bar-chart-steps me-2"></i>Timeline de cohortes No iniciado — proximos 60 dias</h6>
+            <h6 class="mb-0"><i class="bi bi-bar-chart-steps me-2"></i>Timeline de cohortes No iniciado — próximos 60 días</h6>
             <small class="text-muted"><?= count($ganttCohorts) ?> cohortes</small>
         </div>
         <div class="card-body p-0">
             <?php if (empty($ganttCohorts)): ?>
                 <div class="kodigo-empty">
                     <i class="bi bi-calendar-x kodigo-empty__icon" aria-hidden="true"></i>
-                    <h5 class="kodigo-empty__title">Sin cohortes proximas</h5>
-                    <p class="kodigo-empty__text">No hay cohortes que inicien en los proximos 60 dias.</p>
+                    <h5 class="kodigo-empty__title">Sin cohortes próximas</h5>
+                    <p class="kodigo-empty__text">No hay cohortes que inicien en los próximos 60 días.</p>
                 </div>
             <?php else: ?>
                 <div class="gantt-wrapper" id="gantt-wrapper">

@@ -411,6 +411,8 @@ function runPage(array $spec): void
     ob_start();
     $router = new App\Core\Router();
     require APP_ROOT . '/routes/web.php';
+    // GLB-001: the module has no routes while it is hidden; its code must keep following the rule.
+    $router->get('/reports', [App\Controllers\ReportController::class, 'index']);
     $router->dispatch();
 }
 

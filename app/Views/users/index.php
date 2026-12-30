@@ -53,7 +53,7 @@ if (!function_exists('userLastLogin')) {
     <div>
         <span class="dashboard-hero__eyebrow">
             <i class="bi bi-people"></i>
-            Administracion
+            Administración
         </span>
         <h1>Usuarios y permisos</h1>
         <p>Gestiona accesos, roles, estado de cuenta y acciones de seguridad.</p>
@@ -107,7 +107,7 @@ if (!function_exists('userLastLogin')) {
             <div class="kodigo-card__header">
                 <div>
                     <h2 class="kodigo-card__title"><i class="bi bi-person-badge"></i> Roles</h2>
-                    <p class="kodigo-card__subtitle">Distribucion actual de permisos por area.</p>
+                    <p class="kodigo-card__subtitle">Distribución actual de permisos por área.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">
@@ -134,7 +134,7 @@ if (!function_exists('userLastLogin')) {
             <div class="kodigo-card__header">
                 <div>
                     <h2 class="kodigo-card__title"><i class="bi bi-table"></i> Directorio</h2>
-                    <p class="kodigo-card__subtitle">Usuarios ordenados por fecha de creacion reciente.</p>
+                    <p class="kodigo-card__subtitle">Usuarios ordenados por fecha de creación reciente.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">
@@ -146,7 +146,7 @@ if (!function_exists('userLastLogin')) {
                             <th class="d-none d-md-table-cell">Email</th>
                             <th class="text-center">Rol</th>
                             <th class="text-center d-none d-sm-table-cell">Estado</th>
-                            <th class="text-center d-none d-lg-table-cell">Ultimo acceso</th>
+                            <th class="text-center d-none d-lg-table-cell">Último acceso</th>
                             <th class="text-end">Acciones</th>
                         </tr>
                     </thead>
@@ -188,9 +188,9 @@ if (!function_exists('userLastLogin')) {
                                                     <i class="bi bi-<?= $u['is_active'] ? 'pause-circle' : 'play-circle' ?>" aria-hidden="true"></i>
                                                 </button>
                                             </form>
-                                            <form method="POST" action="/users/<?= (int) $u['id'] ?>/reset-password" class="d-inline" data-confirm="Restablecer la contrasena de este usuario?">
+                                            <form method="POST" action="/users/<?= (int) $u['id'] ?>/reset-password" class="d-inline" data-confirm="Restablecer la contraseña de este usuario?">
                                                 <?= csrf_field() ?>
-                                                <button type="submit" class="btn btn-icon btn-sm btn-outline-info" data-bs-toggle="tooltip" title="Restablecer contrasena" aria-label="Restablecer contrasena de usuario">
+                                                <button type="submit" class="btn btn-icon btn-sm btn-outline-info" data-bs-toggle="tooltip" title="Restablecer contraseña" aria-label="Restablecer contraseña de usuario">
                                                     <i class="bi bi-key" aria-hidden="true"></i>
                                                 </button>
                                             </form>
@@ -257,7 +257,7 @@ if (!function_exists('userLastLogin')) {
     <div class="kodigo-card__body">
         <div class="kodigo-empty py-5">
             <i class="bi bi-people kodigo-empty__icon" aria-hidden="true"></i>
-            <h5 class="kodigo-empty__title">No hay usuarios aun</h5>
+            <h5 class="kodigo-empty__title">No hay usuarios aún</h5>
             <p class="kodigo-empty__text">Comienza creando el primer usuario del sistema.</p>
             <a href="/users/create" class="btn btn-primary mt-2">
                 <i class="bi bi-plus-lg me-1"></i> Crear primer usuario

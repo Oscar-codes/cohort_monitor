@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const maxSize = 5 * 1024 * 1024;
         if (file.size > maxSize) {
-            showImportWarning('Archivo demasiado grande', 'El archivo excede el tamano maximo de 5 MB.');
+            showImportWarning('Archivo demasiado grande', 'El archivo excede el tamaño máximo de 5 MB.');
             fileInput.value = '';
             return;
         }

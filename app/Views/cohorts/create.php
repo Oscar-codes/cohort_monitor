@@ -3,10 +3,10 @@
     <div>
         <div class="dashboard-eyebrow">
             <i class="bi bi-plus-circle"></i>
-            Nueva operacion
+            Nueva operación
         </div>
         <h2 class="form-page-hero__title">Nueva cohorte</h2>
-        <p class="form-page-hero__copy">Registra informacion academica, admisiones, fechas y asignaciones en un solo flujo.</p>
+        <p class="form-page-hero__copy">Registra información académica, admisiones, fechas y asignaciones en un solo flujo.</p>
     </div>
     <a href="/cohorts" class="btn btn-outline-light">
         <i class="bi bi-arrow-left me-1"></i> Volver

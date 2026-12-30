@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // EDIT-004: empty is "no data" (NULL); only a typed amount must be valid.
                 if (sanitizedValue !== '' && !isValidDecimalValue(sanitizedValue)) {
-                    input.setCustomValidity('Ingresa un monto valido mayor o igual a 0 con hasta 2 decimales.');
+                    input.setCustomValidity('Ingresa un monto válido mayor o igual a 0 con hasta 2 decimales.');
                     hasInvalidDecimal = true;
                 } else {
                     input.setCustomValidity('');
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function () {
             input.value = sanitizeDecimalValue(input.value);
             input.setCustomValidity(input.value === '' || isValidDecimalValue(input.value)
                 ? ''
-                : 'Ingresa un monto valido mayor o igual a 0 con hasta 2 decimales.');
+                : 'Ingresa un monto válido mayor o igual a 0 con hasta 2 decimales.');
         });
 
         input.addEventListener('paste', function (event) {

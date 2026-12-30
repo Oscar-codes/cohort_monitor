@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.Swal) {
             Swal.fire({
                 icon: 'warning',
-                title: 'Rango invalido',
+                title: 'Rango inválido',
                 text: 'La fecha Desde no puede ser mayor que Hasta.',
                 confirmButtonText: 'Revisar'
             });

@@ -81,10 +81,14 @@ $router->get('/cohorts/{id}/marketing',       [MarketingController::class, 'show
 $router->post('/cohorts/{id}/marketing',      [MarketingController::class, 'update'], 'marketing.update');
 $router->post('/cohorts/{id}/marketing/info', [MarketingController::class, 'updateInfo'], 'marketing.update-info');
 
-// ─── Reports (all authenticated) ────────────────────────────
+// ─── Reports ────────────────────────────────────────────────
+/* GLB-001: módulo oculto; sin rutas responde 404. Para retomarlo, reactivar estas
+   rutas, los enlaces marcados con GLB-001 (sidebar, header, dashboard) y quitar
+   'hidden' en CohortService::ORIGINS.
 $router->get('/reports',              [ReportController::class, 'index'],       'reports.index');
 $router->get('/reports/export/excel', [ReportController::class, 'exportExcel'], 'reports.export.excel');
 $router->get('/reports/export/pdf',   [ReportController::class, 'exportPdf'],   'reports.export.pdf');
+*/
 
 // ─── Alerts (all authenticated) ─────────────────────────────
 $router->get('/alerts', [AlertController::class, 'index'], 'alerts.index');

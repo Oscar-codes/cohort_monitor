@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>Iniciar sesion - Cohort Monitor</title>
+    <title>Iniciar sesión - Cohort Monitor</title>
     <link href="/assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/assets/css/app.css" rel="stylesheet">
@@ -19,7 +19,7 @@
                 <i class="bi bi-shield-check"></i>
                 Cohort Monitor
             </span>
-            <h1>Operacion de cohortes en un solo lugar.</h1>
+            <h1>Operación de cohortes en un solo lugar.</h1>
             <p>Monitorea admisiones, entrenamiento, marketing, coaches y alertas desde un dashboard operativo.</p>
             <div class="auth-login-highlights">
                 <span><i class="bi bi-graph-up-arrow"></i> KPIs ejecutivos</span>
@@ -32,7 +32,7 @@
             <div class="auth-login-card__header">
                 <div>
                     <span class="auth-login-card__kicker">Acceso seguro</span>
-                    <h2 id="login-title">Iniciar sesion</h2>
+                    <h2 id="login-title">Iniciar sesión</h2>
                     <p>Ingresa tus credenciales para continuar.</p>
                 </div>
                 <span class="auth-login-card__icon"><i class="bi bi-box-arrow-in-right"></i></span>
@@ -57,14 +57,14 @@
                 </div>
 
                 <div class="mb-4">
-                    <label for="password" class="form-label">Contrasena</label>
+                    <label for="password" class="form-label">Contraseña</label>
                     <div class="input-group auth-input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                        <input type="password" class="form-control" id="password" name="password" placeholder="Contrasena" required autocomplete="current-password">
-                        <button class="btn btn-outline-secondary auth-password-toggle" type="button" data-password-toggle="#password" aria-label="Mostrar contrasena">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Contraseña" required autocomplete="current-password">
+                        <button class="btn btn-outline-secondary auth-password-toggle" type="button" data-password-toggle="#password" aria-label="Mostrar contraseña">
                             <i class="bi bi-eye"></i>
                         </button>
-                        <div class="invalid-feedback">Ingresa tu contrasena.</div>
+                        <div class="invalid-feedback">Ingresa tu contraseña.</div>
                     </div>
                 </div>
 

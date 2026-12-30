@@ -37,7 +37,7 @@ class AdminController extends Controller
         $entries = $this->auditRepo->findFiltered($filters, 300);
 
         $this->view('admin.audit-log', [
-            'pageTitle' => 'Bitacora de Auditoria',
+            'pageTitle' => 'Bitácora de Auditoría',
             'activePage' => 'admin-audit-log',
             'entries' => $entries,
             'filters' => $filters,
@@ -55,7 +55,7 @@ class AdminController extends Controller
         try {
             $db = Database::getInstance()->getConnection();
             $db->query('SELECT 1');
-            $checks[] = ['name' => 'Conexion DB', 'status' => 'ok', 'detail' => 'Conexion activa'];
+            $checks[] = ['name' => 'Conexión DB', 'status' => 'ok', 'detail' => 'Conexión activa'];
 
             $schemaRows = $db->query('SELECT DATABASE() AS db')->fetchAll();
             $checks[] = [
@@ -98,7 +98,7 @@ class AdminController extends Controller
             $checks[] = [
                 'name' => 'Health check',
                 'status' => 'error',
-                'detail' => 'Ref de diagnostico: ' . $fingerprint,
+                'detail' => 'Ref de diagnóstico: ' . $fingerprint,
             ];
         }
 

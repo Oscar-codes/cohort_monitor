@@ -6,10 +6,10 @@ $checks = isset($checks) && is_array($checks) ? $checks : [];
     <div>
         <div class="dashboard-eyebrow">
             <i class="bi bi-heart-pulse"></i>
-            Diagnostico tecnico
+            Diagnóstico técnico
         </div>
         <h2 class="cohorts-hero__title">Estado del sistema</h2>
-        <p class="cohorts-hero__copy">Validaciones de conexion y esquema para soporte operativo en produccion.</p>
+        <p class="cohorts-hero__copy">Validaciones de conexión y esquema para soporte operativo en producción.</p>
     </div>
 </section>
 
@@ -17,7 +17,7 @@ $checks = isset($checks) && is_array($checks) ? $checks : [];
     <div class="kodigo-card__header">
         <div>
             <h3 class="kodigo-card__title"><i class="bi bi-activity"></i> Health checks</h3>
-            <p class="kodigo-card__subtitle">Resumen rapido del estado de base de datos y tablas criticas.</p>
+            <p class="kodigo-card__subtitle">Resumen rápido del estado de base de datos y tablas críticas.</p>
         </div>
     </div>
     <div class="kodigo-card__body">

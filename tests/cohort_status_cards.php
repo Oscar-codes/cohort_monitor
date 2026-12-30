@@ -152,7 +152,7 @@ function parseMaster(string $html): array
     preg_match('/<strong>(\d+)<\/strong>\s*<small>Cohortes filtradas<\/small>/', $html, $total);
     preg_match('/<strong>(\d+) \/ (\d+)<\/strong>\s*<small>Inscritos/', $html, $adm);
     preg_match('/<strong>\$([\d,.]+)<\/strong>\s*<small>Revenue/', $html, $rev);
-    preg_match('/<strong>(\d+)<\/strong>\s*<small>Cohortes con riesgo de admision<\/small>/', $html, $risk);
+    preg_match('/<strong>(\d+)<\/strong>\s*<small>Cohortes con riesgo de admisión<\/small>/', $html, $risk);
     check(isset($total[1], $adm[2], $rev[1], $risk[1]), 'Plan Maestro cards not found');
 
     $labels = array_flip(CohortStatus::LABELS);

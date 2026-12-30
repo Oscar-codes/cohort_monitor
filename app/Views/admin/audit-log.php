@@ -33,9 +33,9 @@ $formatJson = static function ($value): string {
     <div>
         <div class="dashboard-eyebrow">
             <i class="bi bi-journal-text"></i>
-            Auditoria de cambios
+            Auditoría de cambios
         </div>
-        <h2 class="cohorts-hero__title">Bitacora de actualizaciones</h2>
+        <h2 class="cohorts-hero__title">Bitácora de actualizaciones</h2>
         <p class="cohorts-hero__copy">Historial de ediciones y acciones sobre usuarios, cohortes y otros modulos.</p>
     </div>
 </section>
@@ -44,17 +44,17 @@ $formatJson = static function ($value): string {
     <div class="kodigo-card__header">
         <div>
             <h3 class="kodigo-card__title"><i class="bi bi-funnel text-primary"></i> Filtros</h3>
-            <p class="kodigo-card__subtitle">Refina por usuario, accion, entidad, rango de fechas o texto.</p>
+            <p class="kodigo-card__subtitle">Refina por usuario, acción, entidad, rango de fechas o texto.</p>
         </div>
     </div>
     <div class="kodigo-card__body">
         <form method="GET" action="/admin/audit-log" class="row g-3">
         <div class="col-12 col-md-4">
-            <label for="q" class="form-label">Busqueda</label>
-            <input type="text" id="q" name="q" class="form-control" value="<?= htmlspecialchars((string) ($filters['q'] ?? '')) ?>" placeholder="Usuario, accion o entidad">
+            <label for="q" class="form-label">Búsqueda</label>
+            <input type="text" id="q" name="q" class="form-control" value="<?= htmlspecialchars((string) ($filters['q'] ?? '')) ?>" placeholder="Usuario, acción o entidad">
         </div>
         <div class="col-12 col-md-4">
-            <label for="action" class="form-label">Accion</label>
+            <label for="action" class="form-label">Acción</label>
             <select id="action" name="action" class="form-select">
                 <option value="">Todas</option>
                 <?php foreach ($actions as $action): ?>
@@ -118,7 +118,7 @@ $formatJson = static function ($value): string {
                 <tr>
                     <th>Fecha</th>
                     <th>Usuario</th>
-                    <th>Accion</th>
+                    <th>Acción</th>
                     <th>Entidad</th>
                     <th>Ref</th>
                     <th>Detalles</th>

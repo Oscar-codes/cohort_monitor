@@ -94,13 +94,14 @@ Todos los `min-widths` están wrappeados en contenedores scrollables. Ninguno em
 10. **Coaches calendar (`/coaches`)** a 360 px:
     - Header chips (Todos, Marketing, Comentarios) en una sola línea.
     - Gantt de coaches con `min-width: 920 px` deslizándose horizontalmente (`-webkit-overflow-scrolling: touch`).
-11. **Reports (`/reports`)** a 360 px:
+11. **Reports (`/reports`)** a 360 px (módulo oculto desde GLB-001: responde 404; no aplica hasta retomarlo):
     - 4 sumarios apilados; `dashboard-mini-progress` fluido.
 12. **Admin health (`/admin/health`)** a 360 px:
     - Tabla sin scroll horizontal crítico.
 13. **Account profile (`/account`)** a 360 px:
     - Formularios con `row g-3` apilados.
     - Inputs full-width con labels legibles.
+    - Footer al final de la página, a todo el ancho del contenido (ACC-001); comprobarlo también a 768, 992, 1200 y 1440 px con el menú abierto y colapsado.
 14. **Auth login (`/login`)** a 360 px:
     - Card auth-login-form centrada, sin overflow.
 15. **Touch targets** a 360 px:

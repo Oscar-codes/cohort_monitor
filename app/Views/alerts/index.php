@@ -68,7 +68,7 @@
         [$roleLabel, $roleClass] = $roleLabels[$authorRole] ?? [$authorRole ?: 'Usuario', 'bg-secondary-subtle text-secondary'];
         $riskItems[] = [
             'type' => 'comment',
-            'severity' => 'Critica',
+            'severity' => 'Crítica',
             'tone' => 'danger',
             'icon' => 'bi-chat-left-dots',
             'cohort_id' => $cohortId,
@@ -246,7 +246,7 @@
             <div class="alerts-empty-filter d-none" id="alertsEmptyFilter">
                 <i class="bi bi-search"></i>
                 <strong>Sin coincidencias</strong>
-                <span>Ajusta la busqueda o cambia el tipo de riesgo.</span>
+                <span>Ajusta la búsqueda o cambia el tipo de riesgo.</span>
             </div>
             </div>
         </div>

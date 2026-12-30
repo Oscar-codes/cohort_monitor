@@ -604,3 +604,14 @@ y evidencias
 - Comprobación: `php tests/ui_cohort_detail.php` satisfactorio (SQLite en memoria, Router real), con 16 mutaciones que hacen fallar el test. Medición en Chrome a 360, 768, 992, 1200 y 1366 px: sin desborde horizontal.
 - Altura de DET-005 (2026-12-30), medida en Chrome con un área visible de 1366×620 y 1366×768: el bloque baja de 488 a 206 px en una cohorte normal (termina en 611 px; antes, en 901) y de 385 a 162 px en una cancelada (termina en 566 px; antes, en 798). Se ve completo sin scroll.
 - Límite: con un nombre muy largo (tres líneas en el banner) el bloque baja unos 100 px y a 1366×620 no cabe completo; a 1366×768, sí. Entre 1200 y 1365 px de ancho puede faltar una parte con 620 px de alto. Por debajo de 1200 px las columnas se apilan y el bloque queda tras la columna izquierda. Finanzas no enlaza al detalle. Los filtros de Alertas son solo del navegador y no se conservan.
+
+### E-036
+
+- Fecha: 2026-12-30.
+- Tickets: ACC-001, GLB-001, GLB-003.
+- Resultado: Verificado en pruebas sintéticas y en render local; falta QA manual con la aplicación real.
+- ACC-001: en Mi cuenta faltaba abrir el `kodigo-card__body` de la tarjeta "Seguridad"; el `</div>` sobrante cerraba los contenedores del layout y el footer quedaba como columna a la derecha. Se corrige el marcado; el layout y el CSS no cambian. Las demás vistas no tenían el error.
+- GLB-001: Reportes queda oculto. Sus tres rutas están comentadas en `routes/web.php` y responden 404 con cualquier rol; se quitan los enlaces del menú lateral, del menú de usuario y de "Acciones rápidas". El código del módulo se conserva. Para retomarlo: reactivar las rutas y los enlaces marcados con GLB-001 y quitar `hidden` en `CohortService::ORIGINS`. Un detalle abierto con `?from=reportes` regresa a Cohortes.
+- GLB-003: tildes y eñes en los textos visibles de vistas, parciales, mensajes del servidor y JavaScript, corregidos en su lugar. No cambian rutas, claves, columnas, valores guardados ni encabezados de exportación: "Dias" sigue así en CSV y XLSX, aunque la matriz en pantalla dice "Días".
+- Fuentes: [Mi cuenta](../../app/Views/account/profile.php), [rutas](../../routes/web.php), [menú lateral](../../app/Views/partials/sidebar.php), [barra](../../app/Views/partials/header.php), [Dashboard](../../app/Views/dashboard/index.php), [CohortService](../../app/Services/CohortService.php), [regresión](../../tests/ui_global_texts.php).
+- Comprobación: `php tests/ui_global_texts.php` satisfactorio (SQLite en memoria, Router real): 70 peticiones con cinco roles y sin sesión, revisión de los textos del código y 11 mutaciones que hacen fallar el test. Medición en Chrome de 19 vistas a 360, 768, 992, 1200 y 1440 px, con el menú abierto y colapsado: el footer queda al final en las 152 combinaciones.

@@ -83,7 +83,7 @@ foreach (($comments ?? []) as $comment) {
 }
 
 $areaMap = ['academic' => 'Academic', 'marketing' => 'Marketing', 'admissions' => 'Admissions'];
-$areaLabel = $areaMap[$cohort['area'] ?? ''] ?? 'Sin area';
+$areaLabel = $areaMap[$cohort['area'] ?? ''] ?? 'Sin área';
 
 // DET-002: state of the four milestones by the El Salvador date, recalculated on every request.
 $milestones = [
@@ -251,7 +251,7 @@ $workflowActionMap = [
             <div class="kodigo-card__header">
                 <div>
                     <h2 class="kodigo-card__title"><i class="bi bi-calendar-range"></i> Timeline de entrenamiento</h2>
-                    <p class="kodigo-card__subtitle">Hitos principales para seguimiento academico y operativo.</p>
+                    <p class="kodigo-card__subtitle">Hitos principales para seguimiento académico y operativo.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">
@@ -322,7 +322,7 @@ $workflowActionMap = [
                     <strong><?= htmlspecialchars(cohortDetailValue($cohort['assigned_coach'] ?? null)) ?></strong>
                 </div>
                 <div>
-                    <span>Dias de clase</span>
+                    <span>Días de clase</span>
                     <strong><?= htmlspecialchars($classDaysLabel) ?></strong>
                 </div>
                 <div>
@@ -334,7 +334,7 @@ $workflowActionMap = [
                     <strong><?= htmlspecialchars(cohortDetailValue($cohort['bootcamp_type'] ?? null)) ?></strong>
                 </div>
                 <div>
-                    <span>Area</span>
+                    <span>Área</span>
                     <strong><?= htmlspecialchars($areaLabel) ?></strong>
                 </div>
                 <div class="cohort-info-grid__wide">
@@ -495,8 +495,8 @@ $workflowActionMap = [
         <section class="kodigo-card cohort-detail-panel" data-elevation="1">
             <div class="kodigo-card__header">
                 <div>
-                    <h2 class="kodigo-card__title"><i class="bi bi-info-circle"></i> Informacion</h2>
-                    <p class="kodigo-card__subtitle">Datos de auditoria y trazabilidad.</p>
+                    <h2 class="kodigo-card__title"><i class="bi bi-info-circle"></i> Información</h2>
+                    <p class="kodigo-card__subtitle">Datos de auditoría y trazabilidad.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">
@@ -545,7 +545,7 @@ $workflowActionMap = [
                     <?= csrf_field() ?>
                     <div class="row g-3">
                         <div class="col-sm-6 col-lg-3">
-                            <label class="form-label">Categoria</label>
+                            <label class="form-label">Categoría</label>
                             <select name="category" class="form-select" required>
                                 <option value="general">General</option>
                                 <option value="risk">Riesgo</option>
@@ -569,7 +569,7 @@ $workflowActionMap = [
             <div class="kodigo-empty py-5">
                 <i class="bi bi-chat kodigo-empty__icon" aria-hidden="true"></i>
                 <h5 class="kodigo-empty__title">Sin comentarios</h5>
-                <p class="kodigo-empty__text">Todavia no hay notas registradas para esta cohorte.</p>
+                <p class="kodigo-empty__text">Todavía no hay notas registradas para esta cohorte.</p>
             </div>
         <?php else: ?>
             <div class="cohort-comment-list">

@@ -163,11 +163,11 @@ $spanishMonths = [
             </select>
         </div>
         <div class="col-6 col-md-3 col-lg-3">
-            <label for="target_min" class="form-label"><i class="bi bi-arrow-down-circle me-1"></i>Meta minima</label>
+            <label for="target_min" class="form-label"><i class="bi bi-arrow-down-circle me-1"></i>Meta mínima</label>
             <input type="number" min="0" step="0.01" class="form-control" id="target_min" name="target_min" value="<?= htmlspecialchars((string) ($filters['target_min'] ?? '')) ?>" placeholder="Ej. 10">
         </div>
         <div class="col-6 col-md-3 col-lg-3">
-            <label for="target_max" class="form-label"><i class="bi bi-arrow-up-circle me-1"></i>Meta maxima</label>
+            <label for="target_max" class="form-label"><i class="bi bi-arrow-up-circle me-1"></i>Meta máxima</label>
             <input type="number" min="0" step="0.01" class="form-control" id="target_max" name="target_max" value="<?= htmlspecialchars((string) ($filters['target_max'] ?? '')) ?>" placeholder="Ej. 50">
         </div>
         <div class="col-6 col-md-3 col-lg-2">
@@ -197,7 +197,7 @@ $spanishMonths = [
         </div>
         <div class="col-12 col-lg-4">
             <label for="search" class="form-label">Buscar</label>
-            <input type="search" class="form-control" id="search" name="search" value="<?= htmlspecialchars((string) ($filters['search'] ?? '')) ?>" placeholder="Codigo, cohorte, coach, proyecto...">
+            <input type="search" class="form-control" id="search" name="search" value="<?= htmlspecialchars((string) ($filters['search'] ?? '')) ?>" placeholder="Código, cohorte, coach, proyecto...">
         </div>
         <div class="col-12 d-flex flex-wrap align-items-center gap-2">
             <button type="submit" class="btn btn-primary">
@@ -225,7 +225,7 @@ $spanishMonths = [
                             $displayValue = \App\Services\CohortStatus::label($displayValue);
                         }
                         $filterLabels = [
-                            'search'          => 'Busqueda',
+                            'search'          => 'Búsqueda',
                             'bootcamp_type'   => 'Bootcamp',
                             'related_project' => 'Proyecto',
                             'month'           => 'Mes',
@@ -316,11 +316,11 @@ $pendingCohortsLabel = static fn(int $count): string => $count . ($count === 1 ?
                     <p class="kodigo-card__subtitle">Comparativo visual de revenue meta vs actual por periodo del año calendario seleccionado.</p>
                 </div>
                 <div class="d-flex align-items-center gap-1 flex-wrap chart-controls">
-                    <div class="btn-group btn-group-sm" role="group" aria-label="Navegacion de ano">
-                        <button type="button" id="financeTrendPrevYear" class="btn btn-outline-secondary" title="Ano anterior" aria-label="Ano anterior">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Navegación de año">
+                        <button type="button" id="financeTrendPrevYear" class="btn btn-outline-secondary" title="Año anterior" aria-label="Año anterior">
                             <i class="bi bi-chevron-left"></i>
                         </button>
-                        <select id="financeTrendYear" class="form-select form-select-sm finance-trend-year" aria-label="Ano" title="Ano">
+                        <select id="financeTrendYear" class="form-select form-select-sm finance-trend-year" aria-label="Año" title="Año">
                             <?php
                             $yearOptions = $availableYears;
                             if (!in_array($currentYear, $yearOptions, true)) {
@@ -336,25 +336,25 @@ $pendingCohortsLabel = static fn(int $count): string => $count . ($count === 1 ?
                                 <option value="<?= htmlspecialchars((string) $yearOpt) ?>" <?= ((string) $yearOpt === $selectedYear) ? 'selected' : '' ?>><?= htmlspecialchars((string) $yearOpt) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <button type="button" id="financeTrendNextYear" class="btn btn-outline-secondary" title="Ano siguiente" aria-label="Ano siguiente">
+                        <button type="button" id="financeTrendNextYear" class="btn btn-outline-secondary" title="Año siguiente" aria-label="Año siguiente">
                             <i class="bi bi-chevron-right"></i>
                         </button>
                     </div>
                     <span class="kodigo-pill d-none d-md-inline" data-tone="neutral" id="financeTrendYearBadge">12 meses</span>
                     <div class="vr d-none d-md-inline mx-1"></div>
-                    <select id="financeForecastMethod" class="form-select form-select-sm chart-control-select" aria-label="Metodo de proyeccion" title="Metodo">
-                        <option value="moving_avg" <?= $selectedForecastMethod === 'moving_avg' ? 'selected' : '' ?>>Media movil</option>
+                    <select id="financeForecastMethod" class="form-select form-select-sm chart-control-select" aria-label="Método de proyección" title="Método">
+                        <option value="moving_avg" <?= $selectedForecastMethod === 'moving_avg' ? 'selected' : '' ?>>Media móvil</option>
                         <option value="linear_trend" <?= $selectedForecastMethod === 'linear_trend' ? 'selected' : '' ?>>Tendencia lineal</option>
                     </select>
-                    <select id="financeForecastHorizon" class="form-select form-select-sm chart-control-select" aria-label="Horizonte de proyeccion" title="Proyeccion">
-                        <option value="0" <?= $selectedForecastHorizon === 0 ? 'selected' : '' ?>>Sin proyeccion</option>
+                    <select id="financeForecastHorizon" class="form-select form-select-sm chart-control-select" aria-label="Horizonte de proyección" title="Proyección">
+                        <option value="0" <?= $selectedForecastHorizon === 0 ? 'selected' : '' ?>>Sin proyección</option>
                         <option value="3" <?= $selectedForecastHorizon === 3 ? 'selected' : '' ?>>+3</option>
                         <option value="6" <?= $selectedForecastHorizon === 6 ? 'selected' : '' ?>>+6</option>
                     </select>
                 </div>
             </div>
             <div class="kodigo-card__body">
-                <div id="financeMonthlyChart" style="min-height: 320px;" role="img" aria-label="Grafica de tendencia mensual de revenue meta vs actual con proyeccion"></div>
+                <div id="financeMonthlyChart" style="min-height: 320px;" role="img" aria-label="Gráfica de tendencia mensual de revenue meta vs actual con proyección"></div>
             </div>
         </section>
     </div>
@@ -375,7 +375,7 @@ $pendingCohortsLabel = static fn(int $count): string => $count . ($count === 1 ?
                 </div>
             </div>
             <div class="kodigo-card__body">
-                <div id="financeBootcampChart" style="min-height: 320px;" role="img" aria-label="Grafica de barras horizontales con el top de cohortes por revenue actual contra meta"></div>
+                <div id="financeBootcampChart" style="min-height: 320px;" role="img" aria-label="Gráfica de barras horizontales con el top de cohortes por revenue actual contra meta"></div>
             </div>
         </section>
     </div>

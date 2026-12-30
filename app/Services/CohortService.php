@@ -83,7 +83,7 @@ class CohortService
         'dashboard'    => ['path' => '/',               'label' => 'Dashboard',    'section' => 'dashboard',      'filters' => ['year']],
         'alertas'      => ['path' => '/alerts',         'label' => 'Alertas',      'section' => 'alerts',         'filters' => []],
         'coaches'      => ['path' => '/coaches',        'label' => 'Coaches',      'section' => 'coaches',        'filters' => ['coach', 'bootcamp_type']],
-        'reportes'     => ['path' => '/reports',        'label' => 'Reportes',     'section' => 'reports',        'filters' => ['area', 'date_from', 'date_to']],
+        'reportes'     => ['path' => '/reports',        'label' => 'Reportes',     'section' => 'reports',        'filters' => ['area', 'date_from', 'date_to'], 'hidden' => true], // GLB-001
         'marketing'    => ['path' => '/marketing',      'label' => 'Marketing',    'section' => 'marketing',      'filters' => self::LIST_FILTERS],
     ];
 
@@ -700,7 +700,7 @@ class CohortService
 
     /**
      * DET-006: way back read from the request. A missing or unknown origin, or a
-     * view the user cannot open, falls back to Cohortes without filters.
+     * view that is hidden or the user cannot open, falls back to Cohortes without filters.
      *
      * @param array $query $_GET
      * @return array{label: string, url: string, query: string} query: suffix that keeps the origin ('' if none)
@@ -708,7 +708,7 @@ class CohortService
     public static function origin(array $query): array
     {
         $from = $query['from'] ?? null;
-        if (!is_string($from) || !isset(self::ORIGINS[$from]) || !Auth::canAccess(self::ORIGINS[$from]['section'])) {
+        if (!is_string($from) || !isset(self::ORIGINS[$from]) || !empty(self::ORIGINS[$from]['hidden']) || !Auth::canAccess(self::ORIGINS[$from]['section'])) {
             return ['label' => self::ORIGINS['cohortes']['label'], 'url' => self::ORIGINS['cohortes']['path'], 'query' => ''];
         }
 
@@ -975,7 +975,7 @@ class CohortService
     private function assertStatusIsNotManuallyEditable(array $data): void
     {
         if (array_key_exists('training_status', $data)) {
-            throw new \InvalidArgumentException('El estado de la cohorte no se puede editar libremente. Usa una accion controlada del workflow.');
+            throw new \InvalidArgumentException('El estado de la cohorte no se puede editar libremente. Usa una acción controlada del workflow.');
         }
     }
 

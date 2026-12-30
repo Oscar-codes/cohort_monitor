@@ -56,7 +56,7 @@ if (!function_exists('masterStatusTone')) {
     <div>
         <div class="dashboard-eyebrow">
             <i class="bi bi-grid-1x2"></i>
-            Vision integral
+            Visión integral
         </div>
         <h2 class="cohorts-hero__title">Plan Maestro Cohort</h2>
         <p class="cohorts-hero__copy">Tablero unificado para monitorear admisiones, finanzas, calendario y responsables por cohorte.</p>
@@ -114,7 +114,7 @@ if (!function_exists('masterStatusTone')) {
             <span><i class="bi bi-exclamation-triangle"></i></span>
             <div>
                 <strong><?= $atRiskAdmissionsCount ?></strong>
-                <small>Cohortes con riesgo de admision</small>
+                <small>Cohortes con riesgo de admisión</small>
             </div>
         </article>
     </div>
@@ -124,7 +124,7 @@ if (!function_exists('masterStatusTone')) {
     <div class="kodigo-card__header">
         <div>
             <h3 class="kodigo-card__title"><i class="bi bi-funnel text-primary"></i> Filtros del plan maestro</h3>
-            <p class="kodigo-card__subtitle">Filtra por busqueda, cohorte, proyecto, fechas, población y estado.</p>
+            <p class="kodigo-card__subtitle">Filtra por búsqueda, cohorte, proyecto, fechas, población y estado.</p>
         </div>
     </div>
     <div class="kodigo-card__body">
@@ -135,8 +135,8 @@ if (!function_exists('masterStatusTone')) {
             <?php endif; ?>
         <?php endforeach; ?>
         <div class="col-12 col-xl-4">
-            <label for="search" class="form-label">Busqueda</label>
-            <input type="search" class="form-control" id="search" name="search" value="<?= htmlspecialchars((string) ($filters['search'] ?? '')) ?>" placeholder="Codigo, cohorte, coach, proyecto...">
+            <label for="search" class="form-label">Búsqueda</label>
+            <input type="search" class="form-control" id="search" name="search" value="<?= htmlspecialchars((string) ($filters['search'] ?? '')) ?>" placeholder="Código, cohorte, coach, proyecto...">
         </div>
         <div class="col-12 col-md-6 col-xl-2">
             <label for="bootcamp_type" class="form-label">Bootcamp name</label>
@@ -209,7 +209,7 @@ if (!function_exists('masterStatusTone')) {
     <div class="kodigo-card__header">
         <div>
             <h3 class="kodigo-card__title"><i class="bi bi-table text-primary"></i> Matriz Cohort Plan</h3>
-            <p class="kodigo-card__subtitle">Incluye cohort, admisiones, revenue, dias de clase, horario, coach y progreso.</p>
+            <p class="kodigo-card__subtitle">Incluye cohort, admisiones, revenue, días de clase, horario, coach y progreso.</p>
         </div>
     </div>
     <div class="kodigo-card__body">
@@ -228,11 +228,11 @@ if (!function_exists('masterStatusTone')) {
                         <th>Bootcamp name</th>
                         <th>Proyecto</th>
                         <th>Coach</th>
-                        <th>Dias</th>
+                        <th>Días</th>
                         <th>Horario</th>
                         <th>Inscritos</th>
                         <th>Revenue</th>
-                        <th>Semaforo</th>
+                        <th>Semáforo</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
@@ -262,7 +262,7 @@ if (!function_exists('masterStatusTone')) {
                             $semaphore = 'Saludable';
                             $semaphoreTone = 'success';
                         } elseif ($admissionProgress >= 70 || $revenueProgress >= 70) {
-                            $semaphore = 'Atencion';
+                            $semaphore = 'Atención';
                             $semaphoreTone = 'warning';
                         }
                         ?>

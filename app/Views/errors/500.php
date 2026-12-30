@@ -32,9 +32,9 @@
             <i class="bi bi-exclamation-octagon text-danger error-icon"></i>
         </div>
         <h1 class="display-4 fw-bold text-danger mb-2">500</h1>
-        <h2 class="h4 text-body-secondary mb-3">Ocurrio un error inesperado</h2>
+        <h2 class="h4 text-body-secondary mb-3">Ocurrió un error inesperado</h2>
         <p class="text-muted mx-auto mb-2 error-copy">
-            No pudimos completar la solicitud. Intenta nuevamente en unos minutos. Si el problema continua, comparte esta referencia con el equipo de soporte.
+            No pudimos completar la solicitud. Intenta nuevamente en unos minutos. Si el problema continúa, comparte esta referencia con el equipo de soporte.
         </p>
         <p class="mb-4"><span class="badge bg-secondary-subtle text-secondary fs-6">Ref: <?= htmlspecialchars((string) ($ref ?? '')) ?></span></p>
         <?php if (!empty($details)): ?>

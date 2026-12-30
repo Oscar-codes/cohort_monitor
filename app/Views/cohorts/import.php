@@ -51,7 +51,7 @@
             <div class="kodigo-card__header">
                 <div>
                     <h3 class="kodigo-card__title"><i class="bi bi-info-circle text-primary"></i> Instrucciones</h3>
-                    <p class="kodigo-card__subtitle">Antes de importar, revisa formato, tamano y columnas requeridas.</p>
+                    <p class="kodigo-card__subtitle">Antes de importar, revisa formato, tamaño y columnas requeridas.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">

@@ -55,8 +55,8 @@ class Csrf
         if (!self::verify(is_string($token) ? $token : null)) {
             http_response_code(419);
             header('Content-Type: text/html; charset=utf-8');
-            echo '<h1>419 — Sesion invalida</h1>'
-                . '<p>No se pudo validar la sesion del formulario. Recarga la pagina e intenta de nuevo.</p>';
+            echo '<h1>419 — Sesión inválida</h1>'
+                . '<p>No se pudo validar la sesión del formulario. Recarga la página e intenta de nuevo.</p>';
             exit;
         }
     }

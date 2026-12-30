@@ -75,7 +75,7 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
     <div>
         <div class="dashboard-eyebrow">
             <i class="bi bi-pencil-square"></i>
-            Edicion controlada
+            Edición controlada
         </div>
         <h2 class="form-page-hero__title"><?= htmlspecialchars($cohort['cohort_code'] ?? 'Cohorte') ?></h2>
         <p class="form-page-hero__copy"><?= htmlspecialchars($cohort['name']) ?></p>
@@ -405,7 +405,7 @@ $isRequired = fn(string $field): bool => $canEdit($field) && !$isCancelledCohort
                                        value="<?= htmlspecialchars($cohort['assigned_class_schedule'] ?? '') ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Dias de clase</label>
+                                <label class="form-label">Días de clase</label>
                                 <input type="text" class="form-control bg-light text-muted" disabled readonly
                                        value="<?= htmlspecialchars($cohort['class_days'] ?? '—') ?>">
                             </div>

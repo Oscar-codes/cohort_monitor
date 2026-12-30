@@ -247,8 +247,8 @@
         <div class="kodigo-card h-100" data-elevation="1">
             <div class="kodigo-card__header">
                 <div>
-                    <h3 class="kodigo-card__title"><i class="bi bi-lightning-charge text-warning"></i> Acciones rapidas</h3>
-                    <p class="kodigo-card__subtitle">Atajos principales segun permisos del usuario.</p>
+                    <h3 class="kodigo-card__title"><i class="bi bi-lightning-charge text-warning"></i> Acciones rápidas</h3>
+                    <p class="kodigo-card__subtitle">Atajos principales según permisos del usuario.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">
@@ -274,10 +274,12 @@
                     <span>Marketing</span>
                 </a>
                 <?php endif; */ ?>
+                <?php /* GLB-001: Reportes oculto; se retomará después. ?>
                 <a href="/reports" class="dashboard-action">
                     <span class="dashboard-action__icon text-info bg-info-subtle"><i class="bi bi-bar-chart"></i></span>
                     <span>Reportes</span>
                 </a>
+                <?php */ ?>
                 <?php if (Auth::isAdmin()): ?>
                 <a href="/cohorts/import" class="dashboard-action">
                     <span class="dashboard-action__icon text-secondary bg-secondary-subtle"><i class="bi bi-cloud-arrow-up"></i></span>
@@ -353,7 +355,7 @@
                         <p class="small text-muted mt-2 mb-0" data-dashboard-over-admitted>Los inscritos superan la meta (<?= number_format($totalAdmissions) ?> de <?= number_format($totalTarget) ?>): Pendiente es 0 y los porcentajes se calculan sobre los inscritos.</p>
                     <?php endif; ?>
                 </div>
-                <div id="dashboardAdmissionsChart" class="dashboard-chart dashboard-chart--admissions" role="img" aria-label="Grafica de admisiones <?= htmlspecialchars($admissionsYear) ?>: <?= htmlspecialchars(implode(', ', array_map(static fn(array $b): string => $b['label'] . ' ' . $b['text'], $admissionBars))) ?>"></div>
+                <div id="dashboardAdmissionsChart" class="dashboard-chart dashboard-chart--admissions" role="img" aria-label="Gráfica de admisiones <?= htmlspecialchars($admissionsYear) ?>: <?= htmlspecialchars(implode(', ', array_map(static fn(array $b): string => $b['label'] . ' ' . $b['text'], $admissionBars))) ?>"></div>
                 </div>
                 <?php endif; ?>
                 <?php if ($withoutStartDate > 0): ?>
@@ -367,11 +369,11 @@
             <div class="kodigo-card__header">
                 <div>
                     <h3 class="kodigo-card__title"><i class="bi bi-pie-chart text-info"></i> Estado de cohortes</h3>
-                    <p class="kodigo-card__subtitle">Distribucion actual por estado.</p>
+                    <p class="kodigo-card__subtitle">Distribución actual por estado.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">
-                <div id="dashboardStatusChart" class="dashboard-chart dashboard-chart--donut" role="img" aria-label="Grafica de dona con distribucion de cohortes por estado"></div>
+                <div id="dashboardStatusChart" class="dashboard-chart dashboard-chart--donut" role="img" aria-label="Gráfica de dona con distribución de cohortes por estado"></div>
             <div class="dashboard-status-list">
                 <?php $statusTotal = array_sum($statusBreakdown) ?: 1; ?>
                 <?php foreach ($statusBreakdown as $key => $count): ?>
@@ -393,17 +395,17 @@
             <div class="kodigo-card__header">
                 <div>
                     <h3 class="kodigo-card__title"><i class="bi bi-layers text-secondary"></i> Cohortes por tipo</h3>
-                    <p class="kodigo-card__subtitle">Top <?= count($typeRows) ?> categorias con mas cohortes.</p>
+                    <p class="kodigo-card__subtitle">Top <?= count($typeRows) ?> categorías con más cohortes.</p>
                 </div>
             </div>
             <div class="kodigo-card__body">
                 <?php if (!empty($typeRows)): ?>
-                    <div id="dashboardBootcampChart" class="dashboard-chart dashboard-chart--bar" role="img" aria-label="Grafica de barras con cohortes agrupadas por tipo de bootcamp"></div>
+                    <div id="dashboardBootcampChart" class="dashboard-chart dashboard-chart--bar" role="img" aria-label="Gráfica de barras con cohortes agrupadas por tipo de bootcamp"></div>
                 <?php else: ?>
                     <div class="kodigo-empty py-4">
                         <i class="bi bi-bar-chart kodigo-empty__icon" aria-hidden="true"></i>
                         <h4 class="kodigo-empty__title">Sin datos por tipo</h4>
-                        <p class="kodigo-empty__text">No hay cohortes suficientes para graficar la distribucion por tipo.</p>
+                        <p class="kodigo-empty__text">No hay cohortes suficientes para graficar la distribución por tipo.</p>
                     </div>
                 <?php endif; ?>
             </div>
@@ -414,8 +416,8 @@
         <div class="kodigo-card h-100" data-elevation="1">
             <div class="kodigo-card__header">
                 <div>
-                    <h3 class="kodigo-card__title"><i class="bi bi-calendar-event text-primary"></i> Proximos inicios</h3>
-                    <p class="kodigo-card__subtitle"><span data-dashboard-card="upcoming"><?= number_format($upcomingCount) ?></span> cohortes inician despues de hoy y hasta el <?= $upcomingUntilLabel ?>.</p>
+                    <h3 class="kodigo-card__title"><i class="bi bi-calendar-event text-primary"></i> Próximos inicios</h3>
+                    <p class="kodigo-card__subtitle"><span data-dashboard-card="upcoming"><?= number_format($upcomingCount) ?></span> cohortes inician después de hoy y hasta el <?= $upcomingUntilLabel ?>.</p>
                 </div>
                 <a href="/cohorts?upcoming_days=<?= $upcomingDays ?>" class="btn btn-sm btn-outline-primary">Ver agenda</a>
             </div>
@@ -438,7 +440,7 @@
                             <small><?= htmlspecialchars($uc['name'] ?? '') ?></small>
                         </span>
                         <span class="dashboard-upcoming-meta">
-                            <?= $daysLeft !== null ? 'En ' . $daysLeft . ' dias' : 'Sin fecha' ?>
+                            <?= $daysLeft !== null ? 'En ' . $daysLeft . ' días' : 'Sin fecha' ?>
                         </span>
                     </a>
                     <?php endforeach; ?>
@@ -446,7 +448,7 @@
             <?php else: ?>
                 <div class="kodigo-empty py-4">
                     <i class="bi bi-calendar-check text-success kodigo-empty__icon" aria-hidden="true"></i>
-                    <p class="kodigo-empty__text mb-0">No hay inicios programados en los proximos 30 dias.</p>
+                    <p class="kodigo-empty__text mb-0">No hay inicios programados en los próximos 30 días.</p>
                 </div>
             <?php endif; ?>
             </div>
@@ -476,7 +478,7 @@
     </ul>
 </details>
 <details class="visually-hidden">
-    <summary>Distribucion por estado de cohortes</summary>
+    <summary>Distribución por estado de cohortes</summary>
     <table>
         <caption>Cohortes por estado</caption>
         <thead><tr><th>Estado</th><th>Total</th></tr></thead>

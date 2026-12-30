@@ -27,7 +27,7 @@
         <h1 class="display-4 fw-bold text-danger mb-2">403</h1>
         <h2 class="h4 text-body-secondary mb-3">Acceso denegado</h2>
         <p class="text-muted mx-auto mb-4 error-copy">
-            No tienes los permisos necesarios para acceder a esta seccion. Contacta al administrador si crees que deberias tener acceso.
+            No tienes los permisos necesarios para acceder a esta sección. Contacta al administrador si crees que deberías tener acceso.
         </p>
         <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
             <a href="/" class="btn btn-primary">
