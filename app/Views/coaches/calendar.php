@@ -47,7 +47,7 @@ if (!function_exists('coachInitial')) {
     function coachInitial(string $name): string
     {
         $name = trim($name);
-        return strtoupper(substr($name !== '' ? $name : 'C', 0, 1));
+        return mb_strtoupper(mb_substr($name !== '' ? $name : 'C', 0, 1, 'UTF-8'), 'UTF-8');
     }
 }
 

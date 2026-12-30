@@ -596,10 +596,15 @@ function runBatch(array $specs): void
         $current = $key;
         $GLOBALS['uiHeaders'] = [];
         $pdo = bootDatabase($spec['role']);
+        $name = $spec['name'] ?? 'Ñandú Peña';
+        if (isset($spec['name'])) { // the same person as user and as coach
+            $pdo->prepare('UPDATE users SET full_name = ?')->execute([$name]);
+            $pdo->prepare('UPDATE cohorts SET assigned_coach = ?')->execute([$name]);
+        }
         App\Services\CohortStatus::freezeNow($spec['now']);
         // Synthetic session (role '' = guest); authentication itself is outside this test.
         $_SESSION = [
-            'user' => ['id' => 1, 'username' => 'probe', 'full_name' => 'Ñandú Peña', 'email' => 'probe@example.test', 'role' => $spec['role']],
+            'user' => ['id' => 1, 'username' => 'probe', 'full_name' => $name, 'email' => 'probe@example.test', 'role' => $spec['role']],
             App\Core\Csrf::SESSION_KEY => 'test-csrf',
         ];
         if ($spec['role'] === '') {

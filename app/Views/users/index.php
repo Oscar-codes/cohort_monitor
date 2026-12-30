@@ -23,7 +23,7 @@ if (!function_exists('userInitials')) {
     function userInitials(string $name): string
     {
         $parts = preg_split('/\s+/', trim($name));
-        $initials = strtoupper(substr($parts[0] ?? 'U', 0, 1) . substr($parts[1] ?? '', 0, 1));
+        $initials = mb_strtoupper(mb_substr($parts[0] ?? 'U', 0, 1, 'UTF-8') . mb_substr($parts[1] ?? '', 0, 1, 'UTF-8'), 'UTF-8');
         return $initials !== '' ? $initials : 'U';
     }
 }

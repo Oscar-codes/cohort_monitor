@@ -23,7 +23,7 @@ $roleLabels = [
 [$roleLabel, $roleClass, $roleIcon, $roleTone] = $roleLabels[$userRole] ?? [$userRole, 'bg-secondary-subtle text-secondary', 'bi-person-badge', 'neutral'];
 
 $nameParts = preg_split('/\s+/', trim($userFullName));
-$initials = strtoupper(substr($nameParts[0] ?? 'U', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
+$initials = mb_strtoupper(mb_substr($nameParts[0] ?? 'U', 0, 1, 'UTF-8') . mb_substr($nameParts[1] ?? '', 0, 1, 'UTF-8'), 'UTF-8');
 $initials = $initials !== '' ? $initials : 'U';
 $lastLogin = $userLastLoginAt !== '' ? date('d/m/Y H:i', strtotime($userLastLoginAt)) : 'Sin registro';
 $createdAt = $userCreatedAt !== '' ? date('d/m/Y', strtotime($userCreatedAt)) : 'Sin fecha';

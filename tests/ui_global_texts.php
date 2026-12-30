@@ -8,6 +8,7 @@ declare(strict_types=1);
 //  - Visible texts keep their accents: text, title, placeholder, aria-label, alt and
 //    confirmation messages of the rendered pages, plus every message in the source
 //    (empty states, validation, JS) that a render does not reach.
+//  - Avatar initials keep Á, É, Ó and Ñ (they came out as «�») and are uppercase.
 //  - Mutation testing: each mutant is a patched COPY of the code in a temp folder.
 // Pages are rendered by "ui_cohort_detail.php --page": real Router, synthetic SQLite in
 // memory, never loads .env or an operational database.
@@ -31,6 +32,16 @@ const VIEWS = [
 ];
 const REPORT_PATHS = ['/reports', '/reports/', '/reports?area=academic', '/reports/export/excel', '/reports/export/pdf', '/reports/export/pdf?mode=preview'];
 
+/** Names whose initials need the multibyte functions: name => [user initials, coach initial]. */
+const NAMES = [
+    'Álvaro Núñez'  => ['ÁN', 'Á'],
+    'élida ñurinda' => ['ÉÑ', 'É'],
+    'óscar'         => ['Ó', 'Ó'],
+    'Ñandú Ávila'   => ['ÑÁ', 'Ñ'],
+];
+/** Views with initials => class of the avatar. */
+const AVATARS = ['/account' => 'account-avatar', '/users' => 'users-avatar', '/coaches' => 'coach-avatar-sm'];
+
 /** Words that always need an accent or ñ; "-cion", "-sion", "-xion" and "-stion" endings are covered by the rule. */
 const WORDS = 'academic[ao]s?|analisis|analitic[ao]s?|anos?|areas?|auditoria|aun|bitacora|busquedas?|categorias?|codigos?|contrasenas?|critic[ao]s?'
     . '|deberias?|despues|diagnosticos?|dias?|economic[ao]s?|espanol|estadisticas?|graficas?|historic[ao]s?|invalid[ao]s?|lineas?|mas|maxim[ao]s?|menu'
@@ -44,7 +55,7 @@ const EXCEPTIONS = [
     ['public/assets/js/app.js', "'question'", 'nombre de un ícono de SweetAlert2'],
 ];
 
-/** Mutants: [file, search => replacement, what it breaks, expected failing check, page to render or null = source scan]. */
+/** Mutants: [file, search => replacement, what it breaks, expected failing check, page to render or null = source scan, name of the person]. */
 const MUTANTS = [
     'a' => ['app/Views/account/profile.php', ["<div class=\"kodigo-card__body\">\n                <form method=\"POST\" action=\"/account/password\"" => '<form method="POST" action="/account/password"'],
         'Mi cuenta vuelve a cerrar un </div> de más', 'ACC-001', '/account'],
@@ -68,6 +79,18 @@ const MUTANTS = [
         'un mensaje de JavaScript pierde la tilde', 'GLB-003 código', null],
     'k' => ['app/Views/errors/403.php', ['esta sección' => 'esta seccion'],
         'la página 403 pierde la tilde', 'GLB-003 código', null],
+    'l' => ['app/Views/account/profile.php', ["mb_substr(\$nameParts[0] ?? 'U', 0, 1, 'UTF-8')" => "substr(\$nameParts[0] ?? 'U', 0, 1)"],
+        'Mi cuenta corta la inicial por bytes', 'iniciales', '/account', 'Ñandú Ávila'],
+    'm' => ['app/Views/users/index.php', ["mb_substr(\$parts[1] ?? '', 0, 1, 'UTF-8')" => "substr(\$parts[1] ?? '', 0, 1)"],
+        'Usuarios corta la segunda inicial por bytes', 'iniciales', '/users', 'Ñandú Ávila'],
+    'n' => ['app/Views/coaches/calendar.php', ["mb_substr(\$name !== '' ? \$name : 'C', 0, 1, 'UTF-8')" => "substr(\$name !== '' ? \$name : 'C', 0, 1)"],
+        'Coaches corta la inicial por bytes', 'iniciales', '/coaches', 'Álvaro Núñez'],
+    'o' => ['app/Views/account/profile.php', ['mb_strtoupper(' => 'strtoupper(', "'', 0, 1, 'UTF-8'), 'UTF-8')" => "'', 0, 1, 'UTF-8'))"],
+        'Mi cuenta deja la inicial en minúscula', 'iniciales', '/account', 'óscar'],
+    'p' => ['app/Views/users/index.php', ['mb_strtoupper(' => 'strtoupper(', "'', 0, 1, 'UTF-8'), 'UTF-8')" => "'', 0, 1, 'UTF-8'))"],
+        'Usuarios deja las iniciales en minúscula', 'iniciales', '/users', 'élida ñurinda'],
+    'q' => ['app/Views/coaches/calendar.php', ['mb_strtoupper(' => 'strtoupper(', "'C', 0, 1, 'UTF-8'), 'UTF-8')" => "'C', 0, 1, 'UTF-8'))"],
+        'Coaches deja la inicial en minúscula', 'iniciales', '/coaches', 'óscar'],
 ];
 
 function check(bool $condition, string $message): void
@@ -80,7 +103,7 @@ function check(bool $condition, string $message): void
 /**
  * One child per page: the views declare functions, so they cannot share a process.
  *
- * @param array<string, array{0: string, 1: string}> $requests key => [root, role, path]
+ * @param array<string, array{0: string, 1: string, 2: string, 3?: ?string}> $requests key => [root, role, path, name]
  * @return array<string, array{status: int, body: string}>
  */
 function render(array $requests): array
@@ -91,8 +114,9 @@ function render(array $requests): array
         while ($requests !== [] && count($running) < PARALLEL) {
             $key = array_key_first($requests);
             [$root, $role, $path] = $requests[$key];
+            $name = $requests[$key][3] ?? null;
             unset($requests[$key]);
-            $specs = [$key => ['path' => $path, 'role' => $role, 'now' => null, 'post' => []]];
+            $specs = [$key => ['path' => $path, 'role' => $role, 'now' => null, 'post' => [], 'name' => $name]];
             $file = tempnam(sys_get_temp_dir(), 'uig');
             $running[$key] = [proc_open([PHP_BINARY, RENDERER, '--page', base64_encode(json_encode(compact('root', 'specs')))], [['pipe', 'r'], ['file', $file, 'w'], ['redirect', 1]], $pipes), $file];
         }
@@ -162,7 +186,7 @@ function missingAccents(string $text, string $words = WORDS): array
     return $m[0];
 }
 
-function checkPage(string $key, string $path, array $page): void
+function checkPage(string $key, string $path, array $page, ?string $name = null): void
 {
     if (str_starts_with($path, '/reports')) {
         check($page['status'] === 404 && str_contains($page['body'], 'Página no encontrada') && !str_contains($page['body'], 'Análisis de cohortes'), "GLB-001 ruta: {$key} responde {$page['status']}");
@@ -170,6 +194,16 @@ function checkPage(string $key, string $path, array $page): void
     }
     check($page['status'] === ($path === '/no-existe' ? 404 : 200), "{$key}: status {$page['status']}");
     $x = dom($page['body']);
+    if ($name !== null) {
+        $expected = NAMES[$name][$path === '/coaches' ? 1 : 0];
+        $avatars = $x->query('//*[contains(concat(" ", @class, " "), " ' . AVATARS[$path] . ' ")]');
+        check($avatars->length > 0, "iniciales: no hay avatar en {$key}");
+        foreach ($avatars as $avatar) {
+            $shown = trim($avatar->textContent);
+            check($shown === $expected, "iniciales de «{$name}» en {$key}: «{$shown}» en lugar de «{$expected}»");
+        }
+    }
+    check(!str_contains($page['body'], '�'), "carácter roto en {$key}");
     check($x->query('//a[starts-with(@href, "/reports")]')->length === 0 && !preg_match('/>\s*Reportes\s*</', $page['body']), "GLB-001 enlace a Reportes en {$key}");
     $error = unbalanced($page['body']);
     check($error === null, "ACC-001 HTML mal cerrado en {$key}: {$error}");
@@ -273,11 +307,17 @@ foreach (VIEWS as $role => $paths) {
         $requests[($role ?: 'visitante') . " {$path}"] = [$root, $role, $path];
     }
 }
+foreach (array_keys(NAMES) as $name) {
+    foreach (array_keys(AVATARS) as $path) {
+        $requests["admin {$path} ({$name})"] = [$root, 'admin', $path, $name];
+    }
+}
 $total = count($requests);
 $copies = [];
 $report = [];
 try {
-    foreach (MUTANTS as $name => [$file, $changes, , , $path]) {
+    foreach (MUTANTS as $name => $mutant) {
+        [$file, $changes, , , $path] = $mutant;
         $copies[$name] = copyApp();
         $code = str_replace("\r\n", "\n", (string) file_get_contents("{$copies[$name]}/{$file}"));
         foreach ($changes as $search => $replace) {
@@ -286,20 +326,21 @@ try {
         }
         file_put_contents("{$copies[$name]}/{$file}", $code);
         if ($path !== null) {
-            $requests["mutante {$name}"] = [$copies[$name], $path === '/login' ? '' : 'admin', $path];
+            $requests["mutante {$name}"] = [$copies[$name], $path === '/login' ? '' : 'admin', $path, $mutant[5] ?? null];
         }
     }
     $pages = render($requests);
 
-    foreach (array_slice($requests, 0, $total, true) as $key => [, , $path]) {
-        checkPage($key, $path, $pages[$key]);
+    foreach (array_slice($requests, 0, $total, true) as $key => $request) {
+        checkPage($key, $request[2], $pages[$key], $request[3] ?? null);
     }
     $strings = checkSource($root);
 
-    foreach (MUTANTS as $name => [, , $description, $expected, $path]) {
+    foreach (MUTANTS as $name => $mutant) {
+        [, , $description, $expected, $path] = $mutant;
         $failure = null;
         try {
-            $path === null ? checkSource($copies[$name]) : checkPage("mutante {$name}", $path, $pages["mutante {$name}"]);
+            $path === null ? checkSource($copies[$name]) : checkPage("mutante {$name}", $path, $pages["mutante {$name}"], $mutant[5] ?? null);
         } catch (RuntimeException $e) {
             $failure = $e->getMessage();
         }
@@ -312,4 +353,4 @@ try {
 }
 
 echo implode("\n", $report), "\n";
-echo "PASS: ACC-001 / GLB-001 / GLB-003 — {$total} pages (footer last, balanced markup, Reportes 404 for every role and unlinked, accents), {$strings} source texts, " . count(MUTANTS) . " mutants killed (synthetic SQLite).\n";
+echo "PASS: ACC-001 / GLB-001 / GLB-003 — {$total} pages (footer last, balanced markup, Reportes 404 for every role and unlinked, accents, avatar initials), {$strings} source texts, " . count(MUTANTS) . " mutants killed (synthetic SQLite).\n";
